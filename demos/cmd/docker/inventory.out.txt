@@ -1,7 +1,10 @@
 ---
-status: documented
-capturedAt: null
+status: verified
+capturedAt: "2026-08-23T15:17:02.3144471Z"
 dockerImage: "native-windows-runner"
-exitCode: -1
+exitCode: 0
 ---
-PENDING: cmd 的 builtins 与 PATH executable 清单尚未由 Windows runner 采集。
+## cmd help
+System.Object[]
+## PATH executables
+System.Object[]

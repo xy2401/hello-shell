@@ -1,0 +1,10 @@
+---
+status: verified
+capturedAt: "2026-08-23T15:18:45.8507718Z"
+dockerImage: "native-windows-runner"
+exitCode: 0
+---
+## Windows PowerShell 5
+System.Object[]
+## PowerShell 7
+System.Object[]
