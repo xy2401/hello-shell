@@ -22,7 +22,6 @@ RUN apk add --no-cache \
     tree \
     less \
     nano \
-    vim \
     tzdata \
     && rm -rf /var/cache/apk/*
 
