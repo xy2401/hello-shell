@@ -83,3 +83,39 @@ export async function loadChunks(manifest, target, { fetchImpl = fetch, signal, 
     signal?.removeEventListener('abort', abort)
   }
 }
+
+const requiredV86Files = Object.freeze(['v86.wasm', 'buildroot-bzimage68.bin', 'seabios.bin', 'vgabios.bin'])
+
+export function v86RuntimeLocation(base = 'https://wasm.2401.xyz/runtime') {
+  const url = new URL(base, 'http://localhost')
+  if (!['http:', 'https:'].includes(url.protocol) || url.search || url.hash) throw new Error('运行时资产地址必须是 HTTP(S) 目录。')
+  return { runtimeId: 'shell/v86', arch: 'x86', assetBase: `${base.replace(/\/$/, '')}/shell/v86` }
+}
+
+export function validateV86Manifest(manifest) {
+  if (manifest?.schemaVersion !== 1 || manifest.runtimeId !== 'shell/v86' || manifest.targetArch !== 'x86') {
+    throw new Error('不支持的 Hello WASM V86 清单或架构不匹配。')
+  }
+  let total = 0
+  for (const name of requiredV86Files) {
+    const entry = Object.hasOwn(manifest.files ?? {}, name) ? manifest.files[name] : undefined
+    if (!entry || !Number.isInteger(entry.sizeBytes) || entry.sizeBytes < 1 || entry.sizeBytes > 24 * 1024 * 1024 || !/^[a-f0-9]{64}$/.test(entry.sha256)) {
+      throw new Error(`V86 清单缺少有效的 ${name} 元数据。`)
+    }
+    total += entry.sizeBytes
+  }
+  if (total !== manifest.totalBytes) throw new Error('V86 清单总字节数与资产合计不一致。')
+  return manifest
+}
+
+export async function fetchV86Manifest(target, { fetchImpl = fetch, signal } = {}) {
+  const response = await fetchImpl(`${target.assetBase}/manifest.json`, { signal, cache: 'no-cache' })
+  if (!response.ok) throw new Error(`Hello WASM V86 清单请求失败（HTTP ${response.status}）。`)
+  if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('Hello WASM V86 清单响应不是 JSON。')
+  const manifest = validateV86Manifest(await response.json())
+  const assetUrl = (name) => {
+    if (!Object.hasOwn(manifest.files, name)) throw new Error(`未知 V86 资产：${name}`)
+    return `${target.assetBase}/${name}?sha256=${manifest.files[name].sha256.slice(0, 12)}`
+  }
+  return { manifest, assetUrl }
+}

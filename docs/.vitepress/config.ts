@@ -54,6 +54,7 @@ export default defineConfig({
   base,
   head: [['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}favicon.svg` }]],
   vite: {
+    envDir: fileURLToPath(new URL('../../', import.meta.url)),
     plugins: [crossOriginIsolationPlugin()],
     server: {
       headers: crossOriginIsolationHeaders,

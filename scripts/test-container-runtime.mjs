@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { gzipSync } from 'node:zlib'
 import { createHash } from 'node:crypto'
-import { runtimeLocation, validateManifest, fetchManifest, loadChunks } from '../docs/.vitepress/theme/utils/containerRuntime.mjs'
+import { runtimeLocation, validateManifest, fetchManifest, loadChunks, v86RuntimeLocation, validateV86Manifest, fetchV86Manifest } from '../docs/.vitepress/theme/utils/containerRuntime.mjs'
 
 const bytes = Uint8Array.from([0, 97, 115, 109, 1, 0, 0, 0])
 const gzip = gzipSync(bytes)
@@ -69,4 +69,27 @@ test('a failed download cancels peers and preserves the original failure', async
     return new Promise((resolve, reject) => signal.addEventListener('abort', () => { peerAborted = true; reject(new DOMException('cancelled', 'AbortError')) }, { once: true }))
   } }), /HTTP 503/)
   assert(peerAborted)
+})
+
+test('v86 runtime maps to Hello WASM shell/v86 and validates pinned asset hashes', async () => {
+  const v86Target = v86RuntimeLocation('http://127.0.0.1:24044/runtime/')
+  assert.equal(v86Target.assetBase, 'http://127.0.0.1:24044/runtime/shell/v86')
+  assert.throws(() => v86RuntimeLocation('file:///runtime'))
+  const valid = {
+    schemaVersion: 1,
+    runtimeId: 'shell/v86',
+    targetArch: 'x86',
+    totalBytes: 40,
+    files: {
+      'v86.wasm': { sizeBytes: 10, sha256: 'a'.repeat(64) },
+      'buildroot-bzimage68.bin': { sizeBytes: 10, sha256: 'b'.repeat(64) },
+      'seabios.bin': { sizeBytes: 10, sha256: 'c'.repeat(64) },
+      'vgabios.bin': { sizeBytes: 10, sha256: 'd'.repeat(64) },
+    },
+  }
+  assert.equal(validateV86Manifest(valid), valid)
+  assert.throws(() => validateV86Manifest({ ...valid, totalBytes: 41 }), /总字节数/)
+  const { assetUrl } = await fetchV86Manifest(v86Target, { fetchImpl: async () => Response.json(valid) })
+  assert.equal(assetUrl('v86.wasm'), `http://127.0.0.1:24044/runtime/shell/v86/v86.wasm?sha256=${'a'.repeat(12)}`)
+  assert.throws(() => assetUrl('unknown.bin'), /未知 V86 资产/)
 })

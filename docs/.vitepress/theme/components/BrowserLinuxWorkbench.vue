@@ -16,7 +16,7 @@
         <div><dt>系统</dt><dd>真实 Linux 内核</dd></div>
         <div><dt>机器</dt><dd>x86 PC 模拟</dd></div>
         <div><dt>内存</dt><dd>64 MB</dd></div>
-        <div><dt>加载</dt><dd>本地 · 约 13 MB</dd></div>
+        <div><dt>加载</dt><dd>Hello WASM · 约 12 MB</dd></div>
       </dl>
 
       <div class="workbench-terminal">
@@ -46,6 +46,7 @@ import { useData } from 'vitepress';
 import type { IDisposable, Terminal } from '@xterm/xterm';
 import type { FitAddon } from '@xterm/addon-fit';
 import type { V86 } from 'v86';
+import { v86RuntimeLocation, fetchV86Manifest } from '../utils/containerRuntime.mjs';
 import WorkbenchExampleMenu from './WorkbenchExampleMenu.vue';
 import '@xterm/xterm/css/xterm.css';
 
@@ -55,12 +56,14 @@ const { isDark } = useData();
 const terminalHost = ref<HTMLElement>();
 const status = ref<RuntimeStatus>('idle');
 const message = ref('启动一台完全位于浏览器内的精简 x86 Linux 虚拟机。');
+const runtimeBase = String(import.meta.env.VITE_WASM_RUNTIME_BASE || 'https://wasm.2401.xyz/runtime');
 
 let terminal: Terminal | undefined;
 let fitAddon: FitAddon | undefined;
 let emulator: V86 | undefined;
 let dataDisposable: IDisposable | undefined;
 let resizeObserver: ResizeObserver | undefined;
+let loadController: AbortController | undefined;
 let outputTail = '';
 const decoder = new TextDecoder();
 
@@ -94,15 +97,19 @@ async function handleRuntimeAction() {
 async function startLinux() {
   if (!terminalHost.value || status.value === 'loading' || status.value === 'running') return;
   status.value = 'loading';
-  message.value = '正在加载 v86、BIOS 和 9.6 MB Buildroot Linux 镜像…';
+  message.value = '正在从 Hello WASM 加载 v86、BIOS 和 9.6 MB Buildroot Linux 镜像…';
   await disposeRuntime();
+  const controller = new AbortController();
+  loadController = controller;
 
   try {
-    const [{ Terminal }, { FitAddon }, { V86 }] = await Promise.all([
+    const [{ Terminal }, { FitAddon }, { V86 }, { assetUrl }] = await Promise.all([
       import('@xterm/xterm'),
       import('@xterm/addon-fit'),
       import('v86'),
+      fetchV86Manifest(v86RuntimeLocation(runtimeBase), { signal: controller.signal }),
     ]);
+    if (controller.signal.aborted) return;
 
     terminal = new Terminal({
       cursorBlink: true,
@@ -124,14 +131,13 @@ async function startLinux() {
     resizeObserver = new ResizeObserver(() => fitAddon?.fit());
     resizeObserver.observe(terminalHost.value);
 
-    const asset = (name: string) => `${import.meta.env.BASE_URL}runtime/v86/${name}`;
     emulator = new V86({
-      wasm_path: asset('v86.wasm'),
+      wasm_path: assetUrl('v86.wasm'),
       memory_size: 64 * 1024 * 1024,
       vga_memory_size: 2 * 1024 * 1024,
-      bios: { url: asset('seabios.bin') },
-      vga_bios: { url: asset('vgabios.bin') },
-      bzimage: { url: asset('buildroot-bzimage68.bin') },
+      bios: { url: assetUrl('seabios.bin') },
+      vga_bios: { url: assetUrl('vgabios.bin') },
+      bzimage: { url: assetUrl('buildroot-bzimage68.bin') },
       filesystem: {},
       cmdline: 'tsc=reliable mitigations=off random.trust_cpu=on',
       autostart: true,
@@ -147,6 +153,7 @@ async function startLinux() {
     dataDisposable = terminal.onData((data) => emulator?.serial0_send(data));
     terminal.focus();
   } catch (error) {
+    if (controller.signal.aborted) return;
     status.value = 'error';
     message.value = `Linux 启动失败：${messageOf(error)}`;
     terminal?.writeln(`\r\n\x1b[31m${message.value}\x1b[0m`);
@@ -213,6 +220,8 @@ function terminalTheme() {
 }
 
 async function disposeRuntime() {
+  loadController?.abort();
+  loadController = undefined;
   dataDisposable?.dispose();
   dataDisposable = undefined;
   resizeObserver?.disconnect();
