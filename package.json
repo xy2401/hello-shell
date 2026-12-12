@@ -19,7 +19,8 @@
     "check:project": "node scripts/check-project.js",
     "check:container-runtimes": "node scripts/check-container-runtimes.mjs",
     "test:container-runtimes": "node --test scripts/test-container-runtime.mjs",
-    "check": "npm run check:versions && npm run check:installs && npm run check:project && npm run check:container-runtimes && npm run check:docker-catalog && npm run check:matrix-experiments && npm run docs:build",
+    "test": "npm run test:container-runtimes",
+    "check": "npm run check:versions && npm run check:installs && npm run check:project && npm run check:container-runtimes && npm run check:docker-catalog && npm run check:matrix-experiments && npm test && npm run docs:build",
     "docker:plan": "node scripts/docker-pilot.mjs plan",
     "docker:check": "node scripts/docker-pilot.mjs check-manifest"
   },
