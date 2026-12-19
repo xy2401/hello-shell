@@ -4,17 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
-const tasks = [
-  { stem: '00_env', fixtures: [] },
-  { stem: '01_hello_io', fixtures: [] },
-  { stem: '02_variables_quoting', fixtures: [] },
-  { stem: '03_args_parsing', fixtures: [] },
-  { stem: '04_control_flow', fixtures: ['orders.csv', 'data/app.log', 'data/config.csv', 'data/readme.txt'] },
-  { stem: '05_functions_scope', fixtures: [] },
-  { stem: '06_pipes_files', fixtures: ['orders.csv', 'data/app.log', 'data/config.csv', 'data/readme.txt'] },
-  { stem: '07_errors', fixtures: [] },
-  { stem: '08_real_world', fixtures: ['data/app.log', 'data/config.csv', 'data/readme.txt'] },
-]
+const tasks = JSON.parse(fs.readFileSync(new URL('./matrix-tasks.json', import.meta.url), 'utf8'))
 
 const runtimes = [
   { directory: 'bash', extension: 'sh' },

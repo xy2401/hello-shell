@@ -1,64 +1,65 @@
-# Windows 侧输出采集器：在 windows-latest runner 上用内置 cmd / PowerShell 5 / PowerShell 7
-# 运行统一任务脚本，输出写源码旁 *.out.txt（ASCII，无 BOM）。
-# 用法：pwsh -NoProfile -File scripts/collect-windows.ps1
-
+#Requires -Version 7.0
+# 只发布全部任务和工具清单均成功的 Windows 原生采集批次。
 $ErrorActionPreference = 'Stop'
-$root = Split-Path -Parent $PSScriptRoot
-$demos = Join-Path $root 'demos'
+$demos = Join-Path $PSScriptRoot '..' 'demos'
 $env:HELLO_SHELL_FIXTURES = Join-Path $demos 'shared' 'fixtures'
+$tasks = (Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'matrix-tasks.json') | ConvertFrom-Json).stem
+if ($tasks.Count -ne 9 -or ($tasks | Sort-Object -Unique).Count -ne 9) { throw '统一任务清单错误' }
 
-function Save-Output {
-    param([string]$Path, [string[]]$Lines)
-    $text = (($Lines -join "`n").TrimEnd() + "`n")
-    [System.IO.File]::WriteAllText($Path, $text, [System.Text.Encoding]::ASCII)
+function Invoke-CaptureCommand {
+    param([string]$Command, [string[]]$Arguments)
+    $lines = & $Command @Arguments 2>&1 | ForEach-Object { $_.ToString() }
+    if ($LASTEXITCODE -ne 0) { throw "$Command $Arguments exitCode=$LASTEXITCODE" }
+    $text = ($lines -join "`n").TrimEnd()
+    if (-not $text) { throw "$Command $Arguments 无输出" }
+    return $text + "`n"
 }
 
-function Invoke-Demo {
-    param([string]$Shell, [string]$Script, [string[]]$Lines, [int]$Code)
-    $out = "$Script.out.txt"
-    Save-Output -Path $out -Lines $Lines
-    if ($Code -ne 0) {
-        Write-Error "[$Shell] $(Split-Path -Leaf $Script) exitCode=$Code (expected 0)"
+$outputs = @{}
+$sessions = @{}
+foreach ($runtime in 'cmd', 'powershell5', 'powershell7') {
+    $dir = Join-Path $demos $runtime
+    $ext = if ($runtime -eq 'cmd') { '.bat' } else { '.ps1' }
+    $scripts = @($tasks | ForEach-Object { $_ + $ext })
+    $actual = @(Get-ChildItem -LiteralPath $dir -File -Filter "*$ext" | Select-Object -ExpandProperty Name)
+    if (Compare-Object $scripts $actual) { throw "$runtime 的任务脚本与清单不符" }
+    $sessions[$runtime] = foreach ($name in $scripts) {
+        $file = Join-Path $dir $name
+        $output = switch ($runtime) {
+            'cmd' { Invoke-CaptureCommand cmd @('/d', '/c', $file) }
+            'powershell5' { Invoke-CaptureCommand powershell @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $file) }
+            'powershell7' { Invoke-CaptureCommand pwsh @('-NoProfile', '-File', $file) }
+        }
+        $outputs["$file.out.txt"] = $output
+        if ($name -match '^(00|06|08)_') {
+            $label = if ($runtime -eq 'cmd') { $name } else { "$runtime/$name" }
+            "## $label.out.txt`n$output"
+        }
     }
-    Write-Host "[$Shell] $(Split-Path -Leaf $Script) exitCode=$Code"
 }
 
-function Save-Evidence {
-    param([string]$Product, [string]$Kind, [string]$Body, [string]$Prefix = '')
-    $dir = Join-Path (Join-Path $demos $Product) 'docker'
-    New-Item -ItemType Directory -Force -Path $dir | Out-Null
-    $header = "---`nstatus: verified`ncapturedAt: `"$([DateTime]::UtcNow.ToString('o'))`"`ndockerImage: `"native-windows-runner`"`nexitCode: 0`n---`n"
-    [System.IO.File]::WriteAllText((Join-Path $dir "$Prefix$Kind.out.txt"), $header + $Body.TrimEnd() + "`n", [System.Text.UTF8Encoding]::new($false))
+$help = Invoke-CaptureCommand cmd @('/d', '/c', 'help')
+$pathCommands = Invoke-CaptureCommand cmd @('/d', '/c', 'where *')
+$inventory = '$ErrorActionPreference=''Stop''; Get-Command -CommandType Cmdlet,Function,Application | Sort-Object Name | ForEach-Object { $_.Name }'
+$ps5 = Invoke-CaptureCommand powershell @('-NoProfile', '-Command', $inventory)
+$ps7 = Invoke-CaptureCommand pwsh @('-NoProfile', '-Command', $inventory)
+$evidence = @{
+    'cmd/docker/inventory' = "## cmd help`n$help`n## PATH executables`n$pathCommands"
+    'cmd/docker/session' = $sessions.cmd -join "`n"
+    'cmd/docker/assert' = "PASS taskSnapshots: $($tasks.Count)`nRESULT: all assertions passed"
+    'powershell/docker/native.inventory' = "## Windows PowerShell 5`n$ps5`n## PowerShell 7`n$ps7"
+    'powershell/docker/native.session' = ($sessions.powershell5 + $sessions.powershell7) -join "`n"
+    'powershell/docker/native.assert' = "PASS powershell5.taskSnapshots: $($tasks.Count)`nPASS powershell7.taskSnapshots: $($tasks.Count)`nRESULT: all assertions passed"
 }
 
-Write-Host '--- cmd ---'
-foreach ($f in Get-ChildItem (Join-Path $demos 'cmd') -Filter *.bat | Sort-Object Name) {
-    $lines = & cmd /c "`"$($f.FullName)`" 2>&1"
-    Invoke-Demo -Shell 'cmd' -Script $f.FullName -Lines $lines -Code $LASTEXITCODE
+# 所有命令成功后再提交本批结果，避免把旧文件算作本次成功。
+foreach ($item in $outputs.GetEnumerator()) {
+    [IO.File]::WriteAllText($item.Key, $item.Value, [Text.Encoding]::ASCII)
 }
-
-Write-Host '--- powershell5 ---'
-foreach ($f in Get-ChildItem (Join-Path $demos 'powershell5') -Filter *.ps1 | Sort-Object Name) {
-    $lines = & powershell -NoProfile -ExecutionPolicy Bypass -File $f.FullName 2>&1 | ForEach-Object { $_.ToString() }
-    Invoke-Demo -Shell 'powershell5' -Script $f.FullName -Lines $lines -Code $LASTEXITCODE
+$header = "---`nstatus: verified`ncapturedAt: `"$([DateTime]::UtcNow.ToString('o'))`"`ndockerImage: `"native-windows-runner`"`nexitCode: 0`n---`n"
+foreach ($item in $evidence.GetEnumerator()) {
+    $target = Join-Path $demos "$($item.Key).out.txt"
+    [IO.Directory]::CreateDirectory((Split-Path -Parent $target)) | Out-Null
+    [IO.File]::WriteAllText($target, $header + $item.Value.TrimEnd() + "`n", [Text.UTF8Encoding]::new($false))
 }
-
-Write-Host '--- powershell7 ---'
-foreach ($f in Get-ChildItem (Join-Path $demos 'powershell7') -Filter *.ps1 | Sort-Object Name) {
-    $lines = & pwsh -NoProfile -File $f.FullName 2>&1 | ForEach-Object { $_.ToString() }
-    Invoke-Demo -Shell 'powershell7' -Script $f.FullName -Lines $lines -Code $LASTEXITCODE
-}
-
-$cmdInventory = @('## cmd help', (& cmd /d /c help 2>&1 | ForEach-Object { $_.ToString() }), '## PATH executables', (& cmd /d /c 'where *' 2>&1 | ForEach-Object { $_.ToString() })) -join "`n"
-Save-Evidence -Product 'cmd' -Kind 'inventory' -Body $cmdInventory
-$cmdSession = @('00_env.bat.out.txt','06_pipes_files.bat.out.txt','08_real_world.bat.out.txt') | ForEach-Object { "## $_`n" + [System.IO.File]::ReadAllText((Join-Path (Join-Path $demos 'cmd') $_)) }
-Save-Evidence -Product 'cmd' -Kind 'session' -Body ($cmdSession -join "`n")
-Save-Evidence -Product 'cmd' -Kind 'assert' -Body "PASS taskSnapshots: 9`nRESULT: all assertions passed"
-
-$psInventory = @('## Windows PowerShell 5', (& powershell -NoProfile -Command 'Get-Command -CommandType Cmdlet,Function,Application | Sort-Object Name | ForEach-Object { $_.Name }' 2>&1 | ForEach-Object { $_.ToString() }), '## PowerShell 7', (& pwsh -NoProfile -Command 'Get-Command -CommandType Cmdlet,Function,Application | Sort-Object Name | ForEach-Object { $_.Name }' 2>&1 | ForEach-Object { $_.ToString() })) -join "`n"
-Save-Evidence -Product 'powershell' -Kind 'inventory' -Prefix 'native.' -Body $psInventory
-$psSession = foreach ($runtime in 'powershell5','powershell7') { foreach ($name in '00_env.ps1.out.txt','06_pipes_files.ps1.out.txt','08_real_world.ps1.out.txt') { "## $runtime/$name`n" + [System.IO.File]::ReadAllText((Join-Path (Join-Path $demos $runtime) $name)) } }
-Save-Evidence -Product 'powershell' -Kind 'session' -Prefix 'native.' -Body ($psSession -join "`n")
-Save-Evidence -Product 'powershell' -Kind 'assert' -Prefix 'native.' -Body "PASS powershell5.taskSnapshots: 9`nPASS powershell7.taskSnapshots: 9`nRESULT: all assertions passed"
-
 Write-Host 'Windows 采集完成'

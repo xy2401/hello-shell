@@ -10,7 +10,7 @@
     "docs:dev": "vitepress dev docs --host 127.0.0.1 --port 24040 --strictPort",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs --host 127.0.0.1 --port 24040 --strictPort",
-    "collect:docker": "node scripts/initialize-docker-evidence.js && node scripts/run-docker-demos.js",
+    "collect:docker": "node scripts/run-docker-demos.js",
     "check:docker-catalog": "node scripts/check-docker-catalog.js",
     "check:matrix-experiments": "node scripts/check-matrix-experiments.js",
     "check:versions": "node scripts/check-version-docs.js",
@@ -18,7 +18,8 @@
     "check:project": "node scripts/check-project.js",
     "check:container-runtimes": "node scripts/check-container-runtimes.mjs",
     "test:container-runtimes": "node --test scripts/test-container-runtime.mjs",
-    "test": "npm run test:container-runtimes",
+    "test:capture": "node --test scripts/test-shell-capture.mjs",
+    "test": "npm run test:container-runtimes && npm run test:capture",
     "check": "npm run check:versions && npm run check:installs && npm run check:project && npm run check:container-runtimes && npm run check:docker-catalog && npm run check:matrix-experiments && npm test && npm run docs:build",
     "docker:plan": "node scripts/docker-pilot.mjs plan",
     "docker:check": "node scripts/docker-pilot.mjs check-manifest"

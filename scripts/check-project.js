@@ -10,17 +10,7 @@ let failures = 0;
 const fail = (msg) => { console.error(`❌ ${msg}`); failures += 1; };
 const ok = (msg) => console.log(`✅ ${msg}`);
 
-export const TASKS = [
-  '00_env',
-  '01_hello_io',
-  '02_variables_quoting',
-  '03_args_parsing',
-  '04_control_flow',
-  '05_functions_scope',
-  '06_pipes_files',
-  '07_errors',
-  '08_real_world',
-];
+const TASKS = JSON.parse(fs.readFileSync(new URL('./matrix-tasks.json', import.meta.url), 'utf8')).map(task => task.stem);
 
 const SHELLS = [
   { dir: 'bash', ext: '.sh' },
