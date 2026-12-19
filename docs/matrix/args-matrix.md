@@ -10,10 +10,10 @@
 <脚本> alice "bob smith" --verbose -n 3
 ```
 
-五个 Linux 运行体的快照逐字一致（除 `invocation=` 行的文件名）：
+五个 Linux 运行体的 `invocation` 记录各自脚本的文件名，后五个参数字段均相同。以 Bash 为例。
 
 ```text
-# demos/bash/03_args_parsing.sh.out.txt（demos/zsh、demos/fish、demos/pwsh、demos/python 快照逐字相同）
+# demos/bash/03_args_parsing.sh.out.txt
 invocation=03_args_parsing.sh
 argCount=5
 firstArg=alice
@@ -22,7 +22,7 @@ verboseFlag=true
 nValue=3
 ```
 
-Windows 侧快照已入库：powershell5/powershell7 两份快照与上图逐字一致（仅 `invocation=03_args_parsing.ps1`）；cmd 快照的 `argCount=5`、`firstArg=alice`、`secondArg=bob smith`、`verboseFlag=true`、`nValue=3` 五行同样吻合，唯独 invocation 行实测为 `invocation=3`——详见下文「脚本名占位」一节。
+Windows PowerShell 5 和 PowerShell 7 均记录 `invocation=03_args_parsing.ps1`，CMD 记录 `invocation=3`。三者的后五个参数字段与 Bash 一致。CMD 中 `shift` 对 `%0` 的影响见下文「脚本名占位」。
 
 ## 入参六维对照
 

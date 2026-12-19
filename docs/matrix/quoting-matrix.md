@@ -129,6 +129,6 @@ fish 同理（`# quoting: a quoted '*' stays literal and is never glob-expanded`
 | --- | --- |
 | 「双插值、单字面」是 shell 界主流，cmd 与 python 是两个例外 | bash/zsh/fish/pwsh 任务 02 源码与快照；cmd 仅双引号且仅部分命令认（任务 02 快照四行与 Linux 侧逐字一致）；python 单双等价、插值走 f-string |
 | 分词默认值：bash 开、zsh 关、其余无此步骤 | bash `set -- $words` 得 3 词 vs zsh `${=words}` 显式分词；`wordCount=3` 八体一致 |
-| 引号内无通配 | `starLiteral=a*b*c` 八份快照逐字一致 |
+| 引号内无通配 | 八份快照的该字段均为 `starLiteral=a*b*c` |
 
 延伸阅读：[变量与引号统一骨架](/matrix/quoting-variables)、[通配矩阵](/matrix/globbing-matrix)、[统一任务复现手册](/matrix/experiments)。

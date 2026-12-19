@@ -43,7 +43,7 @@ platform=linux
 | 07 | 错误处理（`if not`、失败不中断） | `demos/fish/07_errors.fish` | `demos/fish/07_errors.fish.out.txt` |
 | 08 | 综合实战（`string match`、`; and`/`; or`） | `demos/fish/08_real_world.fish` | `demos/fish/08_real_world.fish.out.txt` |
 
-统一输入数据在 `demos/shared/fixtures/`：`orders.csv`（1 表头 + 5 笔订单，其中 3 笔 paid）与 `data/`（`app.log`、`config.csv`、`readme.txt` 三个文件）。fish 九个任务的输出与 bash/zsh 完全一致（如 `paidCount=3`、`statusCounts=paid:3,pending:1,refunded:1`）——同一任务，语法体系完全不同，输出逐行相同，这正是统一任务矩阵的价值。
+统一输入数据在 `demos/shared/fixtures/`：`orders.csv`（1 表头 + 5 笔订单，其中 3 笔 paid）与 `data/`（`app.log`、`config.csv`、`readme.txt` 三个文件）。对照 Bash、zsh 与 fish 时，任务 02、04–08 的输出相同。环境、问候语与脚本名会变化，见[已知差异](/matrix/experiments#已知差异)。
 
 ## 学习路径
 

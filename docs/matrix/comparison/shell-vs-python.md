@@ -32,9 +32,10 @@ result = subprocess.run(
 print(f"childExitCode={result.returncode}")
 ```
 
-两边输出一致（`childExitCode=2`，见
-`demos/bash/01_hello_io.sh.out.txt` 与 `demos/python/01_hello_io.py.out.txt`），
-但 shell 版连 import 都不需要。
+两份快照都捕获了 `ls` 的非零退出码，脚本本身正常结束。Bash 镜像中的
+`demos/bash/01_hello_io.sh.out.txt` 记录 `childExitCode=1`，Python 镜像中的
+`demos/python/01_hello_io.py.out.txt` 记录 `childExitCode=2`。具体数值由镜像中
+的外部命令决定，详见[退出码对照](../error-handling-matrix)。
 
 ### 管道组合：一行 vs 一段
 

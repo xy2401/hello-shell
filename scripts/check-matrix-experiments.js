@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { checkTaskOutput } from './matrix-assertions.js'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -27,14 +28,19 @@ function requireFile(relativePath) {
 
 function checkMatrixFiles() {
   let variants = 0
+  const matchingTasks = []
   for (const task of tasks) {
+    const trio = new Set()
     for (const runtime of runtimes) {
       const source = `demos/${runtime.directory}/${task.stem}.${runtime.extension}`
       const snapshot = `${source}.out.txt`
       requireFile(source)
-      requireFile(snapshot)
+      const text = requireFile(snapshot)
+      checkTaskOutput(task.stem, runtime.directory, runtime.extension, text)
+      if (['bash', 'zsh', 'fish'].includes(runtime.directory)) trio.add(normalize(text).trimEnd())
       variants += 1
     }
+    if (trio.size === 1) matchingTasks.push(task.stem.slice(0, 2))
 
     for (const fixture of task.fixtures) {
       requireFile(`demos/shared/fixtures/${fixture}`)
@@ -42,7 +48,10 @@ function checkMatrixFiles() {
   }
 
   if (variants !== 72) throw new Error(`Matrix 变体数量错误：expected=72 actual=${variants}`)
-  console.log('✅ Matrix resources complete (9 tasks x 8 runtimes)')
+  if (matchingTasks.join(',') !== '02,04,05,06,07,08') {
+    throw new Error(`Bash、zsh 和 fish 输出相同的任务为 ${matchingTasks.join(',')}，请复核文档中的已知差异`)
+  }
+  console.log('✅ Matrix sources and output fields verified (9 tasks x 8 runtimes)')
 }
 
 function checkTextNormalization() {

@@ -54,7 +54,8 @@ export async function loadChunks(manifest, target, { fetchImpl = fetch, signal, 
   const abort = () => pending.abort(signal?.reason)
   signal?.addEventListener('abort', abort, { once: true })
   if (signal?.aborted) abort()
-  const buffers = new Array(manifest.chunks.length)
+  const combined = new Uint8Array(manifest.totalRawSize)
+  let offset = 0
   let next = 0
   let completed = 0
   let firstError
@@ -64,6 +65,8 @@ export async function loadChunks(manifest, target, { fetchImpl = fetch, signal, 
       checkAbort()
       const index = next++
       const chunk = manifest.chunks[index]
+      const start = offset
+      offset += chunk.rawSize
       const response = await fetchImpl(`${target.assetBase}/${chunk.filename}?sha256=${chunk.sha256.slice(0, 12)}`, { signal: pending.signal })
       if (!response.ok) throw new Error(`分片 ${chunk.filename} 下载失败（HTTP ${response.status}）。`)
       const compressed = await response.arrayBuffer()
@@ -77,7 +80,7 @@ export async function loadChunks(manifest, target, { fetchImpl = fetch, signal, 
       const raw = await new Response(new Response(compressed).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
       checkAbort()
       if (raw.byteLength !== chunk.rawSize) throw new Error(`分片 ${chunk.filename} 解压体积不一致。`)
-      buffers[index] = raw
+      combined.set(new Uint8Array(raw), start)
       onProgress(++completed, manifest.chunks.length)
     }
   }
@@ -86,9 +89,6 @@ export async function loadChunks(manifest, target, { fetchImpl = fetch, signal, 
     await Promise.allSettled(downloads.map(promise => promise.catch(error => { firstError ??= error; pending.abort(); throw error })))
     if (firstError) throw firstError
     checkAbort()
-    const combined = new Uint8Array(manifest.totalRawSize)
-    let offset = 0
-    for (const buffer of buffers) { combined.set(new Uint8Array(buffer), offset); offset += buffer.byteLength }
     return combined
   } finally {
     signal?.removeEventListener('abort', abort)

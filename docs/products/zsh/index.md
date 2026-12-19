@@ -43,7 +43,7 @@ platform=linux
 | 07 | 错误处理（\|\| 兜底、set -e） | `demos/zsh/07_errors.zsh` | `demos/zsh/07_errors.zsh.out.txt` |
 | 08 | 综合实战（glob 限定符 (N)(.)、批量改名、校验） | `demos/zsh/08_real_world.zsh` | `demos/zsh/08_real_world.zsh.out.txt` |
 
-统一输入数据在 `demos/shared/fixtures/`：`orders.csv`（1 表头 + 5 笔订单，其中 3 笔 paid）与 `data/`（`app.log`、`config.csv`、`readme.txt` 三个文件）。zsh 九个任务的输出与 bash 完全一致（如 `paidCount=3`、`statusCounts=paid:3,pending:1,refunded:1`），差异都在**写法**上——这正是本卷的主题。
+统一输入数据在 `demos/shared/fixtures/`：`orders.csv`（1 表头 + 5 笔订单，其中 3 笔 paid）与 `data/`（`app.log`、`config.csv`、`readme.txt` 三个文件）。zsh 和 Bash 在任务 02、04–08 的输出相同。任务 00、01、03 分别保留环境信息、问候语和脚本名，见[已知差异](/matrix/experiments#已知差异)。
 
 ## 学习路径
 

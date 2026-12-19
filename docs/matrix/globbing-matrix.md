@@ -14,7 +14,7 @@ requestLines=2
 statusCounts=paid:3,pending:1,refunded:1
 ```
 
-Windows 侧快照已入库：powershell5/powershell7 两份快照与上图逐字一致；cmd 快照的 `globList=app.log,config.csv,readme.txt`、`logFiles=1`、`statusCounts=paid:3,pending:1,refunded:1` 三行同样吻合，唯独 `requestLines=4` 偏离契约值 2——`find` 直读 LF 行尾的 fixture 时行为异常（同一脚本里经 `type` 管道中转的 `statusCounts` 仍精确）。该行不属于本矩阵的通配维度，但按快照如实记录。
+Windows PowerShell 5、7 和 CMD 也都列出了相同的三个文件，`logFiles=1`。CMD 快照的 `requestLines=4` 包含了 `find` 输出的空行和文件标题，实际只有两行匹配。这项差异来自管道的计数方式，详见[任务 06 对照命令](/matrix/experiments#已知差异)。
 
 ## 通配四维对照
 

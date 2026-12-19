@@ -23,13 +23,16 @@ jobs:
 
       - name: 运行 Windows Shell 输出采集（cmd / PowerShell 5 / PowerShell 7）
         run: pwsh -NoProfile -File scripts/collect-windows.ps1
+      - name: 核对任务快照与平台差异
+        run: node scripts/check-matrix-experiments.js
 
       - name: 提交 Windows 原生证据到 main
         shell: pwsh
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- ":(glob)demos/cmd/docker/*.out.txt" ":(glob)demos/powershell/docker/native.*.out.txt"
+          git add -- ':(glob)demos/cmd/*.out.txt' ':(glob)demos/powershell5/*.out.txt' ':(glob)demos/powershell7/*.out.txt' ':(glob)demos/cmd/docker/*.out.txt' ':(glob)demos/powershell/docker/native.*.out.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           git diff --cached --quiet
           if ($LASTEXITCODE -eq 0) {
             Write-Output "Windows native evidence is unchanged."
@@ -45,6 +48,9 @@ jobs:
         with:
           name: hello-shell-windows-native-evidence-${{ github.run_id }}
           path: |
+            demos/cmd/*.out.txt
+            demos/powershell5/*.out.txt
+            demos/powershell7/*.out.txt
             demos/cmd/docker/*.out.txt
             demos/powershell/docker/native.*.out.txt
           if-no-files-found: error

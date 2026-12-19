@@ -78,6 +78,7 @@ import { computed, nextTick, onBeforeUnmount, ref, watch, onMounted } from 'vue'
 import { useData } from 'vitepress';
 import type { Terminal } from '@xterm/xterm';
 import type { FitAddon } from '@xterm/addon-fit';
+import { loadTerminalProtocol } from '../data/terminalProtocol';
 import WorkbenchExampleMenu from './WorkbenchExampleMenu.vue';
 import { sourceModules, fixtureModules } from '../data/matrixExperiments';
 import { type runtimeTargets, runtimeLocation, fetchManifest, loadChunks } from '../utils/containerRuntime.mjs';
@@ -223,19 +224,6 @@ function getTerminalTheme(dark: boolean) {
       };
 }
 
-function loadScript(url: string): Promise<void> {
-  if (document.querySelector(`script[src="${url}"]`)) {
-    return Promise.resolve();
-  }
-  return new Promise((resolve, reject) => {
-    const s = document.createElement('script');
-    s.src = url;
-    s.onload = () => resolve();
-    s.onerror = (e) => reject(e);
-    document.head.appendChild(s);
-  });
-}
-
 async function ensureTerminal() {
   if (terminal || !terminalHost.value) return;
 
@@ -271,7 +259,7 @@ function formatRuntimeError(error: any): string {
 }
 
 function showRuntimeError(error: any) {
-  clearPowerShellReadyWatcher();
+  stopContainer();
   const detail = formatRuntimeError(error);
   status.value = 'error';
   message.value = '容器启动失败，详细信息已保留在下方。';
@@ -347,7 +335,7 @@ async function startContainer() {
     const baseUrl = import.meta.env.BASE_URL || '/';
 
     // 加载 xterm-pty 终端主从协议库
-    await loadScript(`${baseUrl}runtime/c2w/engine/xterm-pty.js`);
+    const { openpty, TtyServer, Termios } = await loadTerminalProtocol(`${baseUrl}runtime/c2w/engine/xterm-pty.js`);
     if (controller.signal.aborted) return;
 
     const target = runtimeLocation(props.runtimeId, runtimeBase);
@@ -381,7 +369,6 @@ async function startContainer() {
     terminal?.writeln(`\x1b[32m✔\x1b[0m 已加载并验证全部分片 (共 ${(wasmBytes.byteLength / 1024 / 1024).toFixed(1)} MB)`);
     terminal?.writeln(`\x1b[34m[Boot]\x1b[0m ${props.runtimeId === 'c2w-powershell' ? '启动 x86_64 Bochs 模拟器与 PowerShell Core...' : '启动 Alpine Linux 3.22 内核...'}`);
 
-    const { openpty, TtyServer, Termios } = (window as any);
     const { master, slave } = openpty();
     slavePty = slave;
 
@@ -653,17 +640,19 @@ function toggleRun() {
   }
 }
 
-function restartContainer() {
+function stopContainer() {
   runtimeController?.abort();
+  runtimeController = undefined;
   clearPowerShellReadyWatcher();
-  if (worker) {
-    worker.terminate();
-    worker = undefined;
-  }
-  if (ttyServer && ttyServer.stop) {
-    ttyServer.stop();
-    ttyServer = undefined;
-  }
+  worker?.terminate();
+  worker = undefined;
+  ttyServer?.stop?.();
+  ttyServer = undefined;
+  slavePty = undefined;
+}
+
+function restartContainer() {
+  stopContainer();
   runtimeError.value = '';
   status.value = 'idle';
   downloadProgress.value = 0;
@@ -676,15 +665,7 @@ watch(isDark, (dark) => {
 
 onBeforeUnmount(() => {
   metadataController.abort();
-  runtimeController?.abort();
-  clearPowerShellReadyWatcher();
-  if (worker) {
-    worker.terminate();
-    worker = undefined;
-  }
-  if (ttyServer && ttyServer.stop) {
-    ttyServer.stop();
-  }
+  stopContainer();
   resizeObserver?.disconnect();
   terminal?.dispose();
 });

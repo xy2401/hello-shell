@@ -15,7 +15,7 @@ fish 刻意不追随 POSIX/Bourne 语法。把 bash 脚本原样交给 fish，�
 | `set -e` 快速失败 | 无等价物，逐条 `if not` / `; or` | `07_errors.fish`、`08_real_world.fish` |
 | `$?` 退出码 | `$status` | `01_hello_io.fish`：`set -l child_status $status` |
 
-结论：fish 适合写「只在 fish 里跑」的工具脚本与交互配置；要跨 shell 分发的脚本请用 bash（见 [Bash 总览](/products/bash/)）。九个统一任务的输出在三家逐行一致（如 `paidCount=3`），证明不兼容只在语法层，不在能力层。
+fish 适合编写本机工具和交互配置。分享脚本前，应明确所需的解释器。对比[任务 03](/matrix/experiments?task=03) 可见，三种脚本都能保留 `secondArg=bob smith`，但脚本名后缀和参数解析写法各有区别。
 
 ## 陷阱 2：管道段在子 shell 中运行，管道内改变量带不回来
 

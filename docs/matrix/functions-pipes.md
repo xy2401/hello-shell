@@ -72,7 +72,7 @@ afterCall=outer
 
 ## 管道：文本流 vs 对象流 vs 代码
 
-任务 06 有四个验证点：glob 列举（`globList`）、按扩展名计数（`logFiles=1`）、按模式数行（`requestLines=2`）、按 CSV 列分组统计（`statusCounts=paid:3,pending:1,refunded:1`）。五个运行体输出完全一致：
+任务 06 有四个验证点：glob 列举（`globList`）、按扩展名计数（`logFiles=1`）、按模式数行（`requestLines=2`）、按 CSV 列分组统计（`statusCounts=paid:3,pending:1,refunded:1`）。五个 Linux 运行体的四个字段都相同。
 
 ```text
 # demos/bash/06_pipes_files.sh.out.txt
@@ -90,7 +90,7 @@ requestLines=2
 statusCounts=paid:3,pending:1,refunded:1
 ```
 
-Windows 三份快照已入库：`demos/powershell5/06_pipes_files.ps1.out.txt`、`demos/powershell7/06_pipes_files.ps1.out.txt` 与上面逐字相同；`demos/cmd/06_pipes_files.bat.out.txt` 有一处真实差异——`requestLines=4` 而非 2：cmd 的 `find` 默认大小写不敏感且做子串匹配，`"request"` 里的 `st` 也会命中 `app started`/`app stopped` 两行。这是快照入库后以实测为准修正的唯一验证点。
+两份 Windows PowerShell 快照与上面相同。`demos/cmd/06_pipes_files.bat.out.txt` 记录 `requestLines=4`。在 CMD 中，`find` 接收文件名后会先输出一行空行和一行文件标题，下一段管道又把这两行计入了总数。日志里实际有两行匹配，参见[对照命令](/matrix/experiments#已知差异)。
 
 ### POSIX 文本管道：cut | sort | uniq -c
 
@@ -129,7 +129,7 @@ Python 版把整条管道翻译成显式代码：`sorted(os.listdir(...))`、`na
 | `demos/bash/06_pipes_files.sh.out.txt` 等五份 06 快照 | `statusCounts=paid:3,pending:1,refunded:1` |
 | `demos/cmd/05_functions_scope.bat.out.txt` | `exitCodeReturn=7`（`call :label` + `exit /b 7` → `!ERRORLEVEL!`）、`afterCall=outer`（`setlocal`/`endlocal`） |
 | `demos/powershell5/05_functions_scope.ps1.out.txt`、`demos/powershell7/05_functions_scope.ps1.out.txt` | 三行与 Linux 侧逐字相同（子进程 `exit 7` → `$LASTEXITCODE`） |
-| `demos/cmd/06_pipes_files.bat.out.txt` | `statusCounts=paid:3,pending:1,refunded:1`；但 `requestLines=4`（`find` 大小写不敏感子串匹配，与其余七体的 2 不同） |
+| `demos/cmd/06_pipes_files.bat.out.txt` | `statusCounts=paid:3,pending:1,refunded:1`，`requestLines=4` 包含空行、文件标题及两行匹配记录 |
 | `demos/powershell5/06_pipes_files.ps1.out.txt`、`demos/powershell7/06_pipes_files.ps1.out.txt` | 四行与 Linux 侧逐字相同 |
 
 ## 延伸阅读

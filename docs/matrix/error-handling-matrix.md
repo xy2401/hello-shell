@@ -17,7 +17,7 @@ setEExitCode=1
 scriptExitCode=0
 ```
 
-Windows 侧三份任务 07 快照（`demos/cmd/07_errors.bat.out.txt`、`demos/powershell5/07_errors.ps1.out.txt`、`demos/powershell7/07_errors.ps1.out.txt`）与上图逐字一致——四行契约值没有任何平台浮动。
+Windows 侧三份任务 07 快照的关键字段（`demos/cmd/07_errors.bat.out.txt`、`demos/powershell5/07_errors.ps1.out.txt`、`demos/powershell7/07_errors.ps1.out.txt`）与上图四行相同。CMD 快照还保留脚本首行的命令回显。
 
 ## 错误模型五维对照
 

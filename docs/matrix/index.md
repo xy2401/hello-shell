@@ -20,7 +20,7 @@
 
 ## 9 任务 × 维度映射
 
-9 个统一任务在所有运行体中语义一致：相同的输入（[demos/shared/fixtures](/matrix/experiments?task=06)）、相同的验证点、相同格式的 `key=value` 输出行，且全部以退出码 0 收尾——这样输出快照才能逐行对齐比较（见[证据政策](/reference/evidence-policy)）。
+9 个统一任务使用同一套[输入素材](/matrix/experiments?task=06)和验证字段。对照时先看字段，再核实运行环境。例如任务 06 中，CMD 的计数包含文件标题和空行，得到 `requestLines=4`，其余七种运行体均为 `2`。参见[已知差异](/matrix/experiments#已知差异)与[证据政策](/reference/evidence-policy)。
 
 | 编号 | 任务 | 主题 | 主维度 | 顺带覆盖 |
 | --- | --- | --- | --- | --- |
@@ -38,7 +38,7 @@
 
 所有任务脚本遵守同一套输出约定，这是横向对照能够成立的前提：
 
-- 只输出 `key=value` 形式的行，键名跨 shell 一致（如 `wordCount`、`paidCount`、`exitCodeReturn`）；
+- 通过 `key=value` 字段核对结果，例如 `wordCount`、`paidCount`、`exitCodeReturn`。原始输出还可能包含问候语、错误流内容和 CMD 命令回显。
 - 正常路径一律 `exit 0`，非零退出码只出现在故意构造的子进程里（如任务 05 的 `exit 7`）；
 - stdout 与 stderr 的分流在任务 01 中专门验证，其余任务不把诊断信息混进 stdout；
 - 快照与源码同目录：Linux 五个运行体（bash/zsh/fish/pwsh/python）的 `.out.txt` 已入库，Windows 三个运行体（cmd/powershell5/powershell7）的快照由 CI 采集（见[统一任务复现手册](/matrix/experiments#采集方式)）。
