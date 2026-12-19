@@ -132,12 +132,24 @@ watch([selectedTaskId, selectedRuntimeId], () => {
   copyMessage.value = ''
 })
 
+watch(selectedTaskId, () => {
+  const url = new URL(window.location.href)
+  url.searchParams.set('task', variant.value.task.number)
+  window.history.replaceState(window.history.state, '', url)
+})
+
 watch([activeInput, () => variant.value.output], () => {
   void refreshHighlights()
 })
 
 onMounted(() => {
-  void refreshHighlights()
+  const number = new URLSearchParams(window.location.search).get('task')
+  const task = matrixTasks.find((item) => item.number === number)
+  if (task && task.id !== selectedTaskId.value) {
+    selectedTaskId.value = task.id
+  } else {
+    void refreshHighlights()
+  }
 })
 
 onBeforeUnmount(() => {

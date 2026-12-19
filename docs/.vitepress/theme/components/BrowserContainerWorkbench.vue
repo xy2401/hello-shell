@@ -37,7 +37,7 @@
             </div>
           </div>
           <div class="workbench-controls">
-            <WorkbenchExampleMenu :examples="examples" :disabled="status !== 'running'" :compact="getRuntimeId() === 'c2w-shell'" :hint="controlHint" @select="runExample" />
+            <WorkbenchExampleMenu :examples="examples" :disabled="status !== 'running'" :compact="props.runtimeId === 'c2w-shell'" :hint="controlHint" @select="runExample" />
             <button
               type="button"
               class="workbench-button"
@@ -53,7 +53,7 @@
           </div>
         </div>
         <div v-if="status === 'idle' || status === 'error' || status === 'not_ready'" class="workbench-idle">
-          <div class="workbench-preview" aria-hidden="true"><span>alpine:~$</span><code>{{ getRuntimeId() === 'c2w-powershell' ? 'pwsh' : (getRuntimeId() === 'c2w-shell' ? 'exec zsh -l' : 'cat /etc/os-release') }}</code></div>
+          <div class="workbench-preview" aria-hidden="true"><span>alpine:~$</span><code>{{ props.runtimeId === 'c2w-powershell' ? 'pwsh' : (props.runtimeId === 'c2w-shell' ? 'exec zsh -l' : 'cat /etc/os-release') }}</code></div>
           <p>{{ status === 'idle' ? '容器尚未加载。点击右上角“未启动 · 启动容器”后下载运行时分片。' : message }}</p>
           <a v-if="status === 'not_ready'" class="workbench-button" href="https://github.com/xy2401/hello-wasm/actions/workflows/build-shell-runtimes.yml" target="_blank" rel="noopener noreferrer">查看共享运行时工作流</a>
         </div>
@@ -76,33 +76,32 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch, onMounted } from 'vue';
 import { useData } from 'vitepress';
-const props = defineProps<{ runtimeId?: string }>();
-const getRuntimeId = () => props.runtimeId || "c2w";
 import type { Terminal } from '@xterm/xterm';
 import type { FitAddon } from '@xterm/addon-fit';
 import WorkbenchExampleMenu from './WorkbenchExampleMenu.vue';
 import { sourceModules, fixtureModules } from '../data/matrixExperiments';
-import { runtimeLocation, fetchManifest, loadChunks } from '../utils/containerRuntime.mjs';
+import { type runtimeTargets, runtimeLocation, fetchManifest, loadChunks } from '../utils/containerRuntime.mjs';
 import '@xterm/xterm/css/xterm.css';
 
 type RuntimeStatus = 'idle' | 'downloading' | 'initializing' | 'running' | 'paused' | 'not_ready' | 'error';
 
+const props = defineProps<{ runtimeId: keyof typeof runtimeTargets }>();
 const { isDark } = useData();
 const terminalHost = ref<HTMLElement>();
 const status = ref<RuntimeStatus>('idle');
 const message = ref(
-  getRuntimeId() === 'c2w-powershell' ? '在浏览器中运行跨平台的 .NET PowerShell Core。' :
-  getRuntimeId() === 'c2w-shell' ? '支持在同一容器内切换 11 种 Shell 与 Python 3.12。' :
+  props.runtimeId === 'c2w-powershell' ? '在浏览器中运行跨平台的 .NET PowerShell Core。' :
+  props.runtimeId === 'c2w-shell' ? '支持在同一容器内切换 11 种 Shell 与 Python 3.12。' :
   '极致纯净的 Alpine 容器环境，仅自带基础工具链。'
 );
 
 const targetArchDisplay = computed(() => {
-  const rid = getRuntimeId();
+  const rid = props.runtimeId;
   if (rid === 'c2w-powershell') return 'AMD64 / x86_64';
   return 'RISC-V 64';
 });
 const envDisplay = computed(() => {
-  const rid = getRuntimeId();
+  const rid = props.runtimeId;
   if (rid === 'c2w-powershell') return 'PowerShell Core';
   if (rid === 'c2w-shell') return '11 Shells · Python 3';
   return 'Alpine 3.22 (仅 ash)';
@@ -115,7 +114,7 @@ let runtimeController: AbortController | undefined;
 
 onMounted(async () => {
   try {
-    const manifest = await fetchManifest(runtimeLocation(getRuntimeId(), runtimeBase), { signal: metadataController.signal });
+    const manifest = await fetchManifest(runtimeLocation(props.runtimeId, runtimeBase), { signal: metadataController.signal });
     if (metadataController.signal.aborted) return;
     if (manifest) {
       const chunks = manifest.chunks;
@@ -133,7 +132,7 @@ onMounted(async () => {
 const runtimeError = ref('');
 const isLoadingExperiments = ref(false);
 const powerShellBootSeconds = ref(0);
-const isPowerShellBooting = computed(() => getRuntimeId() === 'c2w-powershell' && status.value === 'initializing');
+const isPowerShellBooting = computed(() => props.runtimeId === 'c2w-powershell' && status.value === 'initializing');
 
 const downloadProgress = ref(0);
 const downloadedChunks = ref(0);
@@ -174,7 +173,7 @@ const controlHint = computed(() => status.value === 'running'
   : status.value === 'paused' ? '容器已暂停，请先继续' : status.value === 'idle' ? '未启动，请先启动容器' : '容器尚未就绪');
 
 const examples = computed(() => {
-  const rid = getRuntimeId();
+  const rid = props.runtimeId;
   if (rid === 'c2w-powershell') {
     return [
       { id: 'ash', title: '切换 Ash', summary: '进入 Alpine 默认 Shell', source: 'exec ash -l\ncat /proc/$$/comm' },
@@ -351,7 +350,7 @@ async function startContainer() {
     await loadScript(`${baseUrl}runtime/c2w/engine/xterm-pty.js`);
     if (controller.signal.aborted) return;
 
-    const target = runtimeLocation(getRuntimeId(), runtimeBase);
+    const target = runtimeLocation(props.runtimeId, runtimeBase);
     const manifest = await fetchManifest(target, { signal: controller.signal });
     if (controller.signal.aborted) return;
     if (!manifest) {
@@ -380,7 +379,7 @@ async function startContainer() {
     }
 
     terminal?.writeln(`\x1b[32m✔\x1b[0m 已加载并验证全部分片 (共 ${(wasmBytes.byteLength / 1024 / 1024).toFixed(1)} MB)`);
-    terminal?.writeln(`\x1b[34m[Boot]\x1b[0m ${getRuntimeId() === 'c2w-powershell' ? '启动 x86_64 Bochs 模拟器与 PowerShell Core...' : '启动 Alpine Linux 3.22 内核...'}`);
+    terminal?.writeln(`\x1b[34m[Boot]\x1b[0m ${props.runtimeId === 'c2w-powershell' ? '启动 x86_64 Bochs 模拟器与 PowerShell Core...' : '启动 Alpine Linux 3.22 内核...'}`);
 
     const { openpty, TtyServer, Termios } = (window as any);
     const { master, slave } = openpty();
@@ -403,7 +402,7 @@ async function startContainer() {
       if (!data || typeof data !== 'object') return;
 
       if (data.type === 'runtime-started') {
-        if (getRuntimeId() === 'c2w-powershell') {
+        if (props.runtimeId === 'c2w-powershell') {
           status.value = 'initializing';
           message.value = 'WebAssembly 虚拟机已启动，正在通过 x86_64 Bochs 引导 PowerShell Core…';
           watchForPowerShellReady();

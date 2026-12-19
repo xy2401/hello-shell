@@ -25,6 +25,6 @@
 
 ## 复现与失效
 
-- 任何人可用 `npm run collect-outputs` 本地重跑 Linux 侧采集，并与入库快照对照，验证 E2 证据可复现。
+- 任何人可用 `npm run collect:docker` 本地重跑 Linux 侧采集，并与入库快照对照，验证 E2 证据可复现。
 - Windows 侧重采由 collect-windows-outputs workflow 经 workflow_dispatch 手动触发，新快照自动提交入库后，按[版本政策](/reference/version-policy)的升级流程审查差异。
 - 运行体升级后，旧快照可能失效——按[版本政策](/reference/version-policy)的升级流程重跑采集、审查差异、同步结论。

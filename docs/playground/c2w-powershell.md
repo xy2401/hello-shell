@@ -3,7 +3,7 @@ aside: false
 pageClass: shell-runtime-page
 ---
 
-# C2W: PowerShell Core
+# c2w · PowerShell
 
 在浏览器里跑完整的 .NET PowerShell 运行时！
 

@@ -1,5 +1,5 @@
 export const runtimeTargets = Object.freeze({
-  c2w: { assetId: 'base', arch: 'riscv64' },
+  'c2w-alpine': { assetId: 'base', arch: 'riscv64' },
   'c2w-shell': { assetId: 'multi', arch: 'riscv64' },
   'c2w-powershell': { assetId: 'powershell', arch: 'amd64' },
 })
@@ -29,6 +29,12 @@ export function validateManifest(manifest, target) {
   return manifest
 }
 
+/** @typedef {{ fetchImpl?: typeof fetch, signal?: AbortSignal }} FetchOptions */
+
+/**
+ * @param {ReturnType<typeof runtimeLocation>} target
+ * @param {FetchOptions} [options]
+ */
 export async function fetchManifest(target, { fetchImpl = fetch, signal } = {}) {
   const response = await fetchImpl(`${target.assetBase}/manifest.json`, { signal, cache: 'no-cache' })
   if (response.status === 404) return undefined
@@ -37,6 +43,11 @@ export async function fetchManifest(target, { fetchImpl = fetch, signal } = {}) 
   return validateManifest(await response.json(), target)
 }
 
+/**
+ * @param {ReturnType<typeof validateManifest>} manifest
+ * @param {ReturnType<typeof runtimeLocation>} target
+ * @param {FetchOptions & { onProgress?: (completed: number, total: number) => void }} [options]
+ */
 export async function loadChunks(manifest, target, { fetchImpl = fetch, signal, onProgress = () => {} } = {}) {
   validateManifest(manifest, target)
   const pending = new AbortController()
@@ -108,6 +119,10 @@ export function validateV86Manifest(manifest) {
   return manifest
 }
 
+/**
+ * @param {ReturnType<typeof v86RuntimeLocation>} target
+ * @param {FetchOptions} [options]
+ */
 export async function fetchV86Manifest(target, { fetchImpl = fetch, signal } = {}) {
   const response = await fetchImpl(`${target.assetBase}/manifest.json`, { signal, cache: 'no-cache' })
   if (!response.ok) throw new Error(`Hello WASM V86 清单请求失败（HTTP ${response.status}）。`)

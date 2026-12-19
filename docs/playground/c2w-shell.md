@@ -3,7 +3,7 @@ aside: false
 pageClass: shell-runtime-page
 ---
 
-# c2w-shell (全能版)
+# c2w · 多 Shell 与 Python
 
 本页提供一个集成了主流 Shell 与 Python 环境的全能版容器，非常适合用于横向对比语法差异。
 

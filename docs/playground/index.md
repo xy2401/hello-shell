@@ -1,10 +1,10 @@
-# 🧪 实验台 {#浏览器-shell-实验台}
+# 🧪 实验台
 
 在浏览器里直接运行 Shell，不需要连接命令执行服务器。轻量 Bash 适合快速练习语法，完整 Linux 适合观察真实内核和系统环境。
 
 ## 技术选项
 
-五个工作台分别对应从“语法解释”到“完整系统”的不同技术层级，合在一起覆盖 Bash 语法、POSIX 工具、Python、Linux 内核和多 Shell 容器。
+七个工作台采用五种技术方案，覆盖 Bash 语法、POSIX 工具、Python、Linux 内核和多 Shell 容器。
 
 - **[JUST-BASH](./just-bash) — Bash 语法解释器**
 
@@ -22,9 +22,9 @@
 
   引导真实 Buildroot Linux，用于观察进程树、目录层次和内核行为；软件模拟较慢，系统镜像固定。
 
-- **[container2wasm](./c2w-alpine) — 容器转 WebAssembly**
+- **container2wasm（c2w）— 容器转 WebAssembly**
 
-  在同一个 Alpine 环境内切换 Bash、Zsh、Fish 和 Python，并可安装软件包；下载和启动成本最高。
+  [Alpine](./c2w-alpine) 提供精简的 `sh` 环境。[多 Shell 与 Python](./c2w-shell) 可在同一容器内切换 Bash、zsh、fish 和 Python。[PowerShell](./c2w-powershell) 使用独立的 AMD64 环境。
 
 选择顺序也代表成本梯度：只看语法先用 JUST-BASH，需要 POSIX 工具用 BusyBox，需要 Python 对照用 Pyodide，需要真实内核用 V86，最后才使用完整的 container2wasm。
 
@@ -81,7 +81,7 @@ V86 与 container2wasm 的四个重型页面共用 [Hello WASM 的资产中心](
   * ⚠️ **CPU 消耗**：本地或 CI 构建需持续消耗 **15~30 分钟的多核 100% 满载** 计算。
   * ⚠️ **硬盘 / 磁盘空间**：拉取 Emscripten SDK、Rust、GCC 交叉工具链并产生巨量中间 LLVM/Wasm 目标文件，单次构建吃掉 **6~10 GB** 的 Docker Build Cache。
   * ⚠️ **内存占用**：在多线程链接大型 Wasm 模块与运行 `wasm-opt` 优化时，编译期内存峰值需 **4~8 GB RAM**，低配构建机极易触发 OOM。
-* **运行环境依赖**：底层依赖 `SharedArrayBuffer`，托管平台（如 Cloudflare Pages）必须配置 `COOP / COEP` 跨域隔离安全头。
+* **运行环境依赖**：底层依赖 `SharedArrayBuffer`，托管平台必须配置 `COOP / COEP` 跨域隔离响应头。
 
 ### 6. JIT 加速虚拟机（如 `CheerpX`）
 * **运行原理**：x86-to-Wasm JIT 动态翻译，通过 HTTP Range 请求按需流式拉取 EXT2 文件系统块。

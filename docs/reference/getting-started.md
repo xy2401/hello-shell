@@ -1,6 +1,6 @@
 # 快速上手
 
-> 本页结论：克隆仓库 → `npm install` → `npm run docs:dev` 就能读全站；输出快照有两种采集方式：Linux 容器用 `npm run collect-outputs`，Windows 侧用 `pwsh scripts/collect-windows.ps1`（需 Windows 环境，没有就交给 GitHub Actions 的 collect-windows-outputs workflow）；读 demos 目录时，脚本与同名 `*.out.txt` 快照永远并排。
+> 本页结论：克隆仓库 → `npm install` → `npm run docs:dev` 就能读全站；输出快照有两种采集方式：Linux 容器用 `npm run collect:docker`，Windows 侧用 `pwsh scripts/collect-windows.ps1`（需 Windows 环境，没有就交给 GitHub Actions 的 collect-windows-outputs workflow）；读 demos 目录时，脚本与同名 `*.out.txt` 快照永远并排。
 
 ## 环境要求
 
@@ -31,10 +31,10 @@ npm run check        # 静态检查 + 文档构建
 
 所有 `demos/**/*.out.txt` 都是「真跑出来的」，采集入口分平台：
 
-### 1. Linux 容器采集：`npm run collect-outputs`
+### 1. Linux 容器采集：`npm run collect:docker`
 
 ```bash
-npm run collect-outputs
+npm run collect:docker
 ```
 
 - 实际执行 `scripts/run-docker-demos.js`，在容器内运行 bash / zsh / fish / pwsh / python 的全部任务并刷新快照。

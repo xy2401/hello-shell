@@ -15,7 +15,7 @@ fish 刻意不追随 POSIX/Bourne 语法。把 bash 脚本原样交给 fish，�
 | `set -e` 快速失败 | 无等价物，逐条 `if not` / `; or` | `07_errors.fish`、`08_real_world.fish` |
 | `$?` 退出码 | `$status` | `01_hello_io.fish`：`set -l child_status $status` |
 
-结论：fish 适合写「只在 fish 里跑」的工具脚本与交互配置；要跨 shell 分发的脚本请用 bash（见 [bash 分卷](/products/bash/index)）。九个统一任务的输出在三家逐行一致（如 `paidCount=3`），证明不兼容只在语法层，不在能力层。
+结论：fish 适合写「只在 fish 里跑」的工具脚本与交互配置；要跨 shell 分发的脚本请用 bash（见 [Bash 总览](/products/bash/)）。九个统一任务的输出在三家逐行一致（如 `paidCount=3`），证明不兼容只在语法层，不在能力层。
 
 ## 陷阱 2：管道段在子 shell 中运行，管道内改变量带不回来
 

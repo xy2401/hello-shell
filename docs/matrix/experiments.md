@@ -1,8 +1,10 @@
-# 统一任务复现手册 {#统一任务实验总览}
+# 统一任务复现手册
 
 > 9 个统一任务 × 8 个运行体构成本站的实证基础。选择任务和 Shell，可直接查看仓库中的完整脚本、输入数据与真实采集快照；本页只展示证据，不在浏览器内执行代码。
 
 ## 任务 × Shell
+
+选择任务后，地址中的 `task` 会随之更新。复制链接即可分享对应任务。查看任务 04、06 或 08 时，可切换输入标签查看 `demos/shared/fixtures/` 中使用的数据文件。
 
 <MatrixExperimentViewer />
 
@@ -11,7 +13,7 @@
 **Linux：bash、zsh、fish、pwsh、python**
 
 ```bash
-npm run collect-outputs
+npm run collect:docker
 ```
 
 采集器使用 `.env.versions` 中以 tag 和 digest 锁定的镜像。zsh、fish 基于锁定的 Alpine 镜像构建，脚本输出写回源码旁的快照文件。

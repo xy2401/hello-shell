@@ -11,17 +11,19 @@ const linuxComponent = read('docs/.vitepress/theme/components/BrowserLinuxWorkbe
 const developmentEnv = read('.env.development')
 
 assert(component.includes('VITE_WASM_RUNTIME_BASE') && component.includes('https://wasm.2401.xyz/runtime'))
-assert(!component.includes('build-c2w-runtime') && !component.includes('runtime/${getRuntimeId()}'))
+assert(!component.includes('build-c2w-runtime') && component.includes('runtimeLocation(props.runtimeId, runtimeBase)'))
 assert(linuxComponent.includes('VITE_WASM_RUNTIME_BASE') && linuxComponent.includes('https://wasm.2401.xyz/runtime'))
 assert(!linuxComponent.includes('runtime/v86/'), 'BrowserLinuxWorkbench must not load local runtime/v86 assets')
 assert(v86RuntimeLocation().assetBase === 'https://wasm.2401.xyz/runtime/shell/v86')
 assert(developmentEnv.includes('VITE_WASM_RUNTIME_BASE=http://127.0.0.1:24044/runtime'))
 
-for (const [id, page] of [['c2w', 'c2w-alpine'], ['c2w-shell', 'c2w-shell'], ['c2w-powershell', 'c2w-powershell']]) {
-  assert(read(`docs/playground/${page}.md`).includes(`runtimeId="${id}"`))
+for (const id of ['c2w-alpine', 'c2w-shell', 'c2w-powershell']) {
+  assert(read(`docs/playground/${id}.md`).includes(`runtimeId="${id}"`))
+  assert(runtimeLocation(id).assetBase.startsWith('https://wasm.2401.xyz/runtime/shell/'))
+}
+for (const id of ['c2w', 'c2w-alpine', 'c2w-shell', 'c2w-powershell']) {
   const legacy = path.join(root, `docs/public/runtime/${id}`)
   if (fs.existsSync(legacy)) assert(!fs.readdirSync(legacy).some(name => name.endsWith('.gz') || ['manifest.json', 'Dockerfile'].includes(name)), 'Legacy heavy assets remain')
-  assert(runtimeLocation(id).assetBase.startsWith('https://wasm.2401.xyz/runtime/shell/'))
 }
 assert(!fs.existsSync(path.join(root, 'docs/public/runtime/v86')), 'Legacy local v86 assets must not remain in hello-shell')
 for (const file of ['.github/workflows/build-c2w-runtime.yml', 'build_local.sh', 'scripts/package-c2w.js']) assert(!fs.existsSync(path.join(root, file)), `Legacy build entry remains: ${file}`)

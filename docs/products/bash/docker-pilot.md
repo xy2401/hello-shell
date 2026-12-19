@@ -1,6 +1,6 @@
 # Bash：公共 Docker 采集试点
 
-状态：**待首次 Actions 验证**。此页不替代[原有 Docker 证据](./DockerTooling)。
+状态：**待首次 Actions 验证**。此页不替代[Docker 验证证据](./docker-tooling)。
 
 ## 场景与边界
 

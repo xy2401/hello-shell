@@ -73,7 +73,29 @@ function checkPageIntegration() {
   console.log('✅ Matrix viewer page integration complete')
 }
 
+function checkTaskLinks() {
+  const taskNumbers = new Set(tasks.map(task => task.stem.slice(0, 2)))
+  const files = ['index.md', ...fs.readdirSync(path.join(ROOT, 'docs/matrix'), { recursive: true })
+    .filter(file => file.endsWith('.md')).map(file => path.join('matrix', file))]
+  const page = normalize(requireFile('docs/matrix/experiments.md'))
+  let links = 0
+  for (const file of files) {
+    const content = requireFile(path.join('docs', file))
+    for (const [, link] of content.matchAll(/\]\((\/matrix\/experiments[?#][^)]*)\)/g)) {
+      const url = new URL(link, 'https://example.org')
+      const number = url.searchParams.get('task')
+      if (number !== null && !taskNumbers.has(number)) throw new Error(`${file} 任务编号无效：${link}`)
+      if (url.hash && !page.includes(`## ${decodeURIComponent(url.hash.slice(1))}\n`)) {
+        throw new Error(`${file} 手册章节不存在：${link}`)
+      }
+      links += 1
+    }
+  }
+  console.log(`✅ Matrix task and chapter links valid (${links})`)
+}
+
 checkMatrixFiles()
 checkTextNormalization()
 checkPageIntegration()
+checkTaskLinks()
 

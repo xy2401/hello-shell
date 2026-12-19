@@ -26,9 +26,9 @@ hello-shell/
 │   └── shared/fixtures/        # 统一输入数据
 ├── docs/                       # VitePress 文档站（唯一文档入口）
 │   ├── index.md                # 首页与统一语义骨架
-│   ├── products/               # bash/ zsh/ fish/ cmd/ powershell/ 分卷
-│   ├── matrix/                 # 横向对比大屏（入参/引号/通配/错误/可移植性）
-│   ├── playground/             # 浏览器 Bash / Linux 工作台
+│   ├── products/               # Bash、zsh、fish、cmd、PowerShell 等 12 个产品分卷
+│   ├── matrix/                 # 对比矩阵与统一任务复现手册
+│   ├── playground/             # 实验台（Bash、BusyBox、Pyodide、V86 与 c2w）
 │   └── reference/              # 快速上手、版本政策、证据政策
 ├── scripts/                    # run-docker-demos.js（Linux 采集）、collect-windows.ps1（Windows 采集）、check-project.js
 ├── .github/workflows/          # collect-docker-outputs / collect-windows-outputs / docs
@@ -38,7 +38,7 @@ hello-shell/
 
 ## 环境要求
 
-- Node.js ≥ 20（文档站与采集脚本入口）
+- Node.js `^20.19.0` 或 `>=22.16.0`（文档站与采集脚本入口）
 - Docker Engine（Linux 侧实验与采集）
 - Windows 侧实验由 GitHub Actions windows-latest runner 运行，无需本地 Windows
 
@@ -52,14 +52,14 @@ npm run docs:dev          # 本地打开文档站
 ## 实验命令
 
 ```bash
-npm run collect-outputs                 # Linux：容器内运行全部任务，刷新 *.out.txt
+npm run collect:docker                 # Linux：容器内运行全部任务，刷新 *.out.txt
 pwsh scripts/collect-windows.ps1        # Windows：原生运行 cmd/PS5/PS7 任务（需 Windows）
 npm run check                           # 静态检查 + 文档构建
 ```
 
 ## 共享容器运行时
 
-container2wasm 的镜像构建、打包与大型分片由 `hello-wasm` 维护；本仓库保留终端组件、轻量 Worker/PTy 桥接和实验素材。原有三个页面路径保持不变：
+container2wasm 的镜像构建、打包与大型分片由 `hello-wasm` 维护。本仓库提供终端组件、轻量 Worker/PTY 桥接和实验素材。
 
 | 页面 | 共享资产 | 架构 |
 | --- | --- | --- |

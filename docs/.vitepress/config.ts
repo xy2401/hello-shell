@@ -33,18 +33,6 @@ function markProductPage(pageData: any) {
 }
 
 export default defineConfig({
-  markdown: {
-    languageAliases: {
-      elvish: 'bash',
-      murex: 'bash',
-      ysh: 'bash',
-      rc: 'bash',
-      oils: 'bash',
-      dash: 'bash',
-      ash: 'bash',
-      nushell: 'bash'
-    }
-  },
   title: 'Hello Shell',
   titleTemplate: ':title | Shell 手册',
   description:
@@ -115,7 +103,7 @@ export default defineConfig({
               { text: "Bash 4.0", link: '/products/bash/version/bash-4.0' },
             ],
           },
-          { text: 'Docker 验证', link: '/products/bash/DockerTooling' },
+          { text: 'Docker 验证', link: '/products/bash/docker-tooling' },
           { text: '公共 Docker 采集试点', link: '/products/bash/docker-pilot' },
         ] },
       ],
@@ -136,7 +124,7 @@ export default defineConfig({
               { text: "Zsh 5.0", link: '/products/zsh/version/zsh-5.0' },
             ],
           },
-          { text: 'Docker 验证', link: '/products/zsh/DockerTooling' },
+          { text: 'Docker 验证', link: '/products/zsh/docker-tooling' },
         ] },
       ],
       '/products/fish/': [
@@ -157,7 +145,7 @@ export default defineConfig({
               { text: "Fish 3.0", link: '/products/fish/version/fish-3.0' },
             ],
           },
-          { text: 'Docker 验证', link: '/products/fish/DockerTooling' },
+          { text: 'Docker 验证', link: '/products/fish/docker-tooling' },
         ] },
       ],
       '/products/cmd/': [
@@ -177,7 +165,7 @@ export default defineConfig({
               { text: "Windows 2000 / NT 4.0 CMD", link: '/products/cmd/version/windows-2000-nt-4.0-cmd' },
             ],
           },
-          { text: 'Docker 验证', link: '/products/cmd/DockerTooling' },
+          { text: 'Docker 验证', link: '/products/cmd/docker-tooling' },
         ] },
       ],
       '/products/powershell/': [
@@ -200,7 +188,7 @@ export default defineConfig({
               { text: "Windows PowerShell 5.1", link: '/products/powershell/version/windows-powershell-5.1' },
             ],
           },
-          { text: 'Docker 验证', link: '/products/powershell/DockerTooling' },
+          { text: 'Docker 验证', link: '/products/powershell/docker-tooling' },
         ] },
       ],
       '/products/nushell/': [
@@ -345,9 +333,9 @@ export default defineConfig({
             { text: 'BusyBox', link: '/playground/busybox' },
             { text: 'Pyodide', link: '/playground/pyodide' },
             { text: 'V86', link: '/playground/v86' },
-            { text: 'c2w', link: '/playground/c2w-alpine' },
-            { text: 'c2w (Shell+Py)', link: '/playground/c2w-shell' },
-            { text: 'c2w (PowerShell)', link: '/playground/c2w-powershell' },
+            { text: 'c2w · Alpine', link: '/playground/c2w-alpine' },
+            { text: 'c2w · 多 Shell 与 Python', link: '/playground/c2w-shell' },
+            { text: 'c2w · PowerShell', link: '/playground/c2w-powershell' },
           ],
         },
       ],

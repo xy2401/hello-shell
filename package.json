@@ -11,7 +11,6 @@
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs --host 127.0.0.1 --port 24040 --strictPort",
     "collect:docker": "node scripts/initialize-docker-evidence.js && node scripts/run-docker-demos.js",
-    "collect-outputs": "npm run collect:docker",
     "check:docker-catalog": "node scripts/check-docker-catalog.js",
     "check:matrix-experiments": "node scripts/check-matrix-experiments.js",
     "check:versions": "node scripts/check-version-docs.js",

@@ -97,7 +97,7 @@ import { withBase } from "vitepress";
 
 ---
 
-## ⚖️ 对比矩阵速览 {#📊-横向对比矩阵速览}
+## ⚖️ 对比矩阵速览
 
 各 Shell 在关键功能上的支持方式不同——「原生」不等于「简单」，「兼容标准」也不等于「易用」。
 
@@ -127,15 +127,12 @@ npm install              # Node.js 20.19+ 或 22.16+，具体范围见 package.j
 npm run docs:dev         # 独立启动默认 http://127.0.0.1:24040，以终端输出为准
 
 # 重新采集所有输出（需 Docker）
-npm run collect-outputs  # 容器内运行全部 9 个任务，刷新 *.out.txt 快照
+npm run collect:docker  # 容器内运行全部 9 个任务，刷新 *.out.txt 快照
 ```
 
 以上命令在 hello-shell 仓库根目录执行。环境要求与完整说明见 [快速上手](/reference/getting-started)。
 
 ---
-
-<a id="🔑-八大核心语义骨架"></a>
-<a id="统一语义骨架-所有-shell-用同一组维度拆解"></a>
 
 ## 核心语义与任务体系
 
@@ -155,11 +152,11 @@ npm run collect-outputs  # 容器内运行全部 9 个任务，刷新 *.out.txt 
 | 错误与信号 | 失败之后发生什么：退出码、终止性错误还是异常 | [错误与信号](/matrix/errors-signals) |
 | 入参模型 | 脚本名占不占 `$0`/`$args[0]`、长短选项怎么解析、带空格参数怎么保形 | [入参矩阵](/matrix/args-matrix) |
 
-前四个维度各有专页展开；入参模型差异过大（七种 shell 的入参约定互不相同），直接放进横向矩阵 [入参矩阵](/matrix/args-matrix)，实验细节见 [任务 03](/matrix/experiments#任务-03-入参解析)。
+前四个维度各有专页展开；入参模型差异过大（七种 shell 的入参约定互不相同），直接放进横向矩阵 [入参矩阵](/matrix/args-matrix)，实验细节见 [任务 03](/matrix/experiments?task=03)。
 
 ### 9 任务 × 维度映射
 
-9 个统一任务在所有运行体中语义一致：相同的输入（[demos/shared/fixtures](/matrix/experiments#统一输入)）、相同的验证点、相同格式的 `key=value` 输出行，且全部以退出码 0 收尾——这样输出快照才能逐行对齐比较（见[证据政策](/reference/evidence-policy)）。
+9 个统一任务在所有运行体中语义一致：相同的输入（[demos/shared/fixtures](/matrix/experiments?task=06)）、相同的验证点、相同格式的 `key=value` 输出行，且全部以退出码 0 收尾——这样输出快照才能逐行对齐比较（见[证据政策](/reference/evidence-policy)）。
 
 | 编号 | 任务 | 主题 | 主维度 | 顺带覆盖 |
 | --- | --- | --- | --- | --- |
@@ -180,18 +177,11 @@ npm run collect-outputs  # 容器内运行全部 9 个任务，刷新 *.out.txt 
 - 只输出 `key=value` 形式的行，键名跨 shell 一致（如 `wordCount`、`paidCount`、`exitCodeReturn`）；
 - 正常路径一律 `exit 0`，非零退出码只出现在故意构造的子进程里（如任务 05 的 `exit 7`）；
 - stdout 与 stderr 的分流在任务 01 中专门验证，其余任务不把诊断信息混进 stdout；
-- 快照与源码同目录：Linux 五个运行体（bash/zsh/fish/pwsh/python）的 `.out.txt` 已入库，Windows 三个运行体（cmd/powershell5/powershell7）的快照由 CI 采集（见[统一任务复现手册](/matrix/experiments#运行方式)）。
+- 快照与源码同目录：Linux 五个运行体（bash/zsh/fish/pwsh/python）的 `.out.txt` 已入库，Windows 三个运行体（cmd/powershell5/powershell7）的快照由 CI 采集（见[统一任务复现手册](/matrix/experiments#采集方式)）。
 
 ---
 
-
-<!-- merged-section:shell-foundation -->
-
-<a id="🔄-内核、shell-与-gui-的关系"></a>
-
 ## 内核、Shell 与 GUI {#shell-foundation}
-
-<a id="shell-kernel-shell-gui"></a>
 
 ### 内核、Shell、GUI：三层概念
 

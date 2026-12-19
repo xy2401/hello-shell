@@ -1,5 +1,5 @@
 // Linux 侧输出采集器：逐个 Shell 在锁定版本容器内运行统一任务脚本，输出写源码旁 *.out.txt。
-// 用法：npm run collect-outputs（需要 Docker）
+// 用法：npm run collect:docker（需要 Docker）
 import fs from 'fs';
 import path from 'path';
 import { execFileSync, execSync } from 'child_process';
