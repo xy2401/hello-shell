@@ -12,11 +12,12 @@ export function checkTaskOutput(stem, runtime, extension, text) {
     fields.set(match[1], match[2])
   }
   const windows = ['cmd', 'powershell5', 'powershell7'].includes(runtime)
+  const reportsLs = ['zsh', 'fish'].includes(runtime)
   const expected = {
     '00_env': { version: /\d/, shell: runtime, platform: windows ? 'windows' : 'linux' },
     '01_hello_io': {
-      ...(runtime === 'zsh' ? { lsProvider: /^(GNU|BusyBox)$/ } : {}),
-      childExitCode: ['pwsh', 'python'].includes(runtime) || (runtime === 'zsh' && fields.get('lsProvider') === 'GNU') ? '2' : '1',
+      ...(reportsLs ? { lsProvider: /^(GNU|BusyBox)$/ } : {}),
+      childExitCode: ['pwsh', 'python'].includes(runtime) || (reportsLs && fields.get('lsProvider') === 'GNU') ? '2' : '1',
       scriptExitCode: '0',
     },
     '02_variables_quoting': { value: 'hello world', wordCount: '3', interpolated: 'value-is-42', starLiteral: 'a*b*c' },

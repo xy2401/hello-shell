@@ -1,0 +1,8 @@
+---
+status: verified
+capturedAt: "2026-08-23T15:16:21.340Z"
+dockerImage: "hello-shell-fish:local"
+exitCode: 0
+---
+PASS taskSnapshots: 9
+RESULT: all assertions passed

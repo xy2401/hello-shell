@@ -18,9 +18,9 @@ test('矩阵按运行体核对字段，拦截篡改、缺失和重复值', () =>
 });
 
 
-test('zsh 保留 ls 实现及对应的实际失败码', () => {
-  const check = (provider, code) => checkTaskOutput('01_hello_io', 'zsh', 'zsh',
-    'stdout: hello from zsh\nlsProvider=' + provider + '\nchildExitCode=' + code + '\nscriptExitCode=0\n');
+for (const runtime of ['zsh', 'fish']) test(runtime + ' 保留 ls 实现及对应的实际失败码', () => {
+  const check = (provider, code) => checkTaskOutput('01_hello_io', runtime, runtime,
+    'stdout: hello from ' + runtime + '\nlsProvider=' + provider + '\nchildExitCode=' + code + '\nscriptExitCode=0\n');
   check('GNU', 2);
   check('BusyBox', 1);
   assert.throws(() => check('GNU', 1), /childExitCode/);

@@ -6,7 +6,7 @@ export interface DockerImageRef {
   tag: string
   digest?: string
   digestKey?: string
-  source: 'official' | 'vendor' | 'custom-official-base' | 'native'
+  source: 'official' | 'vendor' | 'custom-official-base' | 'community' | 'native'
 }
 
 export interface DockerCatalogEntry {
@@ -36,8 +36,8 @@ export const dockerCatalog: DockerCatalogEntry[] = [
     buildCommand: 'zsh -n script.zsh', runCommand: 'zsh script.zsh',
   },
   {
-    id: 'fish', name: 'fish', mode: 'custom-image', status: 'partial',
-    images: [{ role: 'runtime', tag: 'alpine:3.22 + fish', digestKey: 'ALPINE_IMAGE', source: 'custom-official-base' }],
+    id: 'fish', name: 'fish', mode: 'container', status: 'partial',
+    images: [{ role: 'runtime', tag: 'purefish/docker-fish:4.9.3', digestKey: 'FISH_IMAGE', source: 'community' }],
     toolRoots: ['fish builtins', '/usr/bin', '/bin'], keyTools: ['fish', 'functions', 'type'],
     buildCommand: 'fish --no-execute script.fish', runCommand: 'fish script.fish',
   },

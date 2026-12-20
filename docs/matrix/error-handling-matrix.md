@@ -134,7 +134,7 @@ scriptExitCode=0
 
 ### 退出码数值由命令定义，不由 shell 定义
 
-任务 01 保留了两种 `ls` 的实际行为。原 Alpine 快照中，Bash、Zsh 和 Fish 调用 BusyBox `ls` 时返回 1。新采集的 Zsh 5.9 使用 Debian 镜像，输出 `lsProvider=GNU` 和 `childExitCode=2`，与使用 GNU `ls` 的 pwsh、Python 一致。Windows 的 `dir` 在该例中返回 1。跨平台处理失败时先判断退出码是否非零，再依据具体工具解释数值。
+任务 01 保留了两种 `ls` 的实际行为。原 Alpine 快照中，Bash、Zsh 和 Fish 调用 BusyBox `ls` 时返回 1。新采集的 Zsh 5.9（Debian）和 Fish 4.9.3（Alpine，装有 GNU coreutils）都输出 `lsProvider=GNU` 和 `childExitCode=2`，与使用 GNU `ls` 的 pwsh、Python 一致。Windows 的 `dir` 在该例中返回 1。跨平台处理失败时先判断退出码是否非零，再依据具体工具解释数值。
 
 ## 小结
 
