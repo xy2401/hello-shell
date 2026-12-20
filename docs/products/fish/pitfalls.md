@@ -60,14 +60,14 @@ set -l child_status $status
 echo "childExitCode=$child_status"
 ```
 
-输出 `childExitCode=1`。`demos/fish/05_functions_scope.fish` 同样在函数调用后的第一条语句就捕获：
+新记录中 GNU `ls` 返回 `childExitCode=2`，原快照中 BusyBox `ls` 返回 1。`demos/fish/05_functions_scope.fish` 同样在函数调用后的第一条语句就捕获：
 
 ```fish
 make_answer
 set -l result $status
 ```
 
-输出 `functionResult=42`。`demos/fish/07_errors.fish` 对 `ls` 失败也是先 `set -l fail_status $status` 再打印，得到 `setEExitCode=1`。特别注意：`if`/`while` 的 `test` 条件本身也是命令，也会覆盖 `$status`——需要在条件判断前保存。
+输出 `functionResult=42`。`demos/fish/07_errors.fish` 对 `false` 的非零退出码也是先 `set -l fail_status $status` 再打印，得到 `setEExitCode=1`。特别注意：`if`/`while` 的 `test` 条件本身也是命令，也会覆盖 `$status`——需要在条件判断前保存。
 
 ## 避坑清单
 

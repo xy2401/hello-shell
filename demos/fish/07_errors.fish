@@ -8,7 +8,8 @@ if not run_fails
 end
 echo "caughtError=$caught"
 
-command ls /nonexistent-dir-hello-shell >/dev/null 2>&1
+# Use the same failing command as bash/zsh. Task 01 covers external ls.
+false
 set -l fail_status $status
 echo "afterFailure=continued"
 echo "setEExitCode=$fail_status"

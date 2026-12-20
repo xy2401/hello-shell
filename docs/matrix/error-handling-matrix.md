@@ -92,7 +92,7 @@ bash/zsh 的 `set -e` 在子 shell 里演示：失败立刻中止该子 shell，
 setEExitCode=$?
 ```
 
-快照行 `setEExitCode=1` 即此。pwsh 的对应物是子进程里的 `$ErrorActionPreference='Stop'`：未捕获的终止性错误使子 pwsh 以非零码退出（摘自 `demos/pwsh/07_errors.ps1`）：
+Fish 也执行 `false`，随后立即保存 `$status`。它继续运行，记录的 `setEExitCode=1` 只代表这条命令失败。pwsh 的对应物是子进程里的 `$ErrorActionPreference='Stop'`：未捕获的终止性错误使子 pwsh 以非零码退出（摘自 `demos/pwsh/07_errors.ps1`）：
 
 ```powershell
 & pwsh -NoProfile -Command '$ErrorActionPreference=''Stop''; Get-Content -Path /nonexistent-hello-shell | Out-Null' > $null 2> $null

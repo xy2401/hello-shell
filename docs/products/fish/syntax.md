@@ -146,7 +146,7 @@ if not run_fails
     set caught true
 end
 
-command ls /nonexistent-dir-hello-shell >/dev/null 2>&1
+false
 set -l fail_status $status
 echo "afterFailure=continued"
 echo "setEExitCode=$fail_status"
@@ -157,7 +157,7 @@ test -f /tmp/work/data/app.log.bak; or set verify fail
 test -e /tmp/work/data/app.log; and set verify fail
 ```
 
-输出 `demos/fish/07_errors.fish.out.txt`：
+执行 `false` 后，脚本先保存退出码，再打印状态。下列输出来自 `demos/fish/07_errors.fish.example.json`。
 
 ```text
 caughtError=true
@@ -175,7 +175,7 @@ scriptExitCode=0
 | 无 `$( )`，命令替换用括号 `( )` | `00_env.fish`：`set -l fish_version (fish --version \| string split \n)[1]` |
 | 变量全靠 `set`（`-l` 局部、`-a` 追加） | `02_variables_quoting.fish`、`03_args_parsing.fish` 通篇 `set` |
 | 列表下标从 1 开始 | `00_env.fish` 的 `[1]`、`03_args_parsing.fish` 的 `$argv[$i]` |
-| 退出码读 `$status`，且覆盖极快 | `01_hello_io.fish`：`set -l child_status $status` → `childExitCode=1` |
+| 退出码读 `$status`，且覆盖极快 | `01_hello_io.fish`：`set -l child_status $status` → GNU `ls` 返回 2，BusyBox `ls` 返回 1 |
 | 一切块以 `end` 收尾（无 done/esac/fi） | `03`/`04`/`05` 全部块结构 |
 | 内置 `string`/`math`/`count` 替代外部工具链 | `04`：`string match -q`、`math`；`06`：`count`、`string join` |
 | `command` 前缀强制走外部命令 | `01`/`06`/`07`：`command ls`、`command grep` |
