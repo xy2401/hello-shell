@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "kind": "teaching-example",
+  "recipe": {
+    "sourceFile": "demos/zsh/05_functions_scope.zsh",
+    "language": "zsh",
+    "version": "5",
+    "versionArgv": [
+      "zsh",
+      "--version"
+    ],
+    "argv": [
+      "zsh",
+      "-f",
+      "/src/05_functions_scope.zsh"
+    ],
+    "files": [
+      {
+        "file": "demos/zsh/05_functions_scope.zsh",
+        "mount": "src/05_functions_scope.zsh",
+        "sha256": "b6c9456d1ae62e1c8f690a846524639b2255fe5eeafc60811b35ad275f3c5f4e"
+      }
+    ],
+    "sourceSha256": "b6c9456d1ae62e1c8f690a846524639b2255fe5eeafc60811b35ad275f3c5f4e"
+  },
+  "origin": {
+    "engine": {
+      "name": "podman",
+      "version": "5.7.0",
+      "rootless": true
+    },
+    "execution": "local-wsl",
+    "sourceRepository": "https://github.com/xy2401/hello-shell",
+    "sourceSha": "1bc114b58edd0a2014d95fb8d348d06071d9dc72",
+    "sourceDirty": false,
+    "toolSha": "846f8bfb6b427941847c520d91b03b5ecedb745d",
+    "toolDirty": false,
+    "workflowUrl": null
+  },
+  "imageRef": "docker.io/zshusers/zsh@sha256:fbf7d12732ea085564d6900c40d044f9860e495f905018d34b5e1c2e1fbf878b",
+  "imageId": "sha256:a19bb8309d75f22af2f7d5d8def7c6b5107eb1ce9e610c651da81312ced4c4d5",
+  "capturedAt": "2026-12-20T06:05:49.991Z",
+  "versionResult": {
+    "stdout": "zsh 5.9 (x86_64-unknown-linux-gnu)\n",
+    "stderr": "",
+    "exitCode": 0,
+    "timeMs": 1114
+  },
+  "programResult": {
+    "stdout": "functionResult=42\nexitCodeReturn=7\nafterCall=outer\n",
+    "stderr": "",
+    "exitCode": 0,
+    "timeMs": 1159
+  },
+  "assertions": [
+    "runtime-version",
+    "matrix-05_functions_scope"
+  ],
+  "outputSha256": "1c639d7cc40bcd05f0991ec9090bd5145fcfdbd5a51db1e59fe966c21a8716f5",
+  "recordSha256": "ac08da2ca8fd8e16db216393519f8b603fd36391e256dd447333a608a9a4bcc0"
+}

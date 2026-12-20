@@ -1,21 +1,68 @@
 ---
 status: verified
-capturedAt: "2026-08-23T15:16:20.807Z"
-dockerImage: "hello-shell-zsh:local"
+capturedAt: 2026-12-20T06:05:57.485Z
+dockerImage: docker.io/zshusers/zsh@sha256:fbf7d12732ea085564d6900c40d044f9860e495f905018d34b5e1c2e1fbf878b
+imageId: sha256:a19bb8309d75f22af2f7d5d8def7c6b5107eb1ce9e610c651da81312ced4c4d5
+origin: {"engine":{"name":"podman","version":"5.7.0","rootless":true},"execution":"local-wsl","sourceRepository":"https://github.com/xy2401/hello-shell","sourceSha":"1bc114b58edd0a2014d95fb8d348d06071d9dc72","sourceDirty":false,"toolSha":"846f8bfb6b427941847c520d91b03b5ecedb745d","toolDirty":false,"workflowUrl":null}
 exitCode: 0
 ---
-## 00_env.zsh.out.txt
-version=zsh 5.9 (x86_64-alpine-linux-musl)
+## demos/zsh/00_env.zsh · 2026-12-20T06:05:43.269Z · local-wsl
+zsh -f /src/00_env.zsh
+version=zsh 5.9 (x86_64-unknown-linux-gnu)
 shell=zsh
 platform=linux
 
-## 06_pipes_files.zsh.out.txt
+## demos/zsh/01_hello_io.zsh · 2026-12-20T06:05:45.451Z · local-wsl
+zsh -f /src/01_hello_io.zsh
+stdout: hello from zsh
+lsProvider=GNU
+childExitCode=2
+scriptExitCode=0
+
+## demos/zsh/02_variables_quoting.zsh · 2026-12-20T06:05:46.670Z · local-wsl
+zsh -f /src/02_variables_quoting.zsh
+value=hello world
+wordCount=3
+interpolated=value-is-42
+starLiteral=a*b*c
+
+## demos/zsh/03_args_parsing.zsh · 2026-12-20T06:05:47.807Z · local-wsl
+zsh -f /src/03_args_parsing.zsh
+invocation=03_args_parsing.zsh
+argCount=5
+firstArg=alice
+secondArg=bob smith
+verboseFlag=true
+nValue=3
+
+## demos/zsh/04_control_flow.zsh · 2026-12-20T06:05:48.970Z · local-wsl
+zsh -f /src/04_control_flow.zsh
+sum123=6
+paidCount=3
+loopFiles=3
+
+## demos/zsh/05_functions_scope.zsh · 2026-12-20T06:05:49.991Z · local-wsl
+zsh -f /src/05_functions_scope.zsh
+functionResult=42
+exitCodeReturn=7
+afterCall=outer
+
+## demos/zsh/06_pipes_files.zsh · 2026-12-20T06:05:51.213Z · local-wsl
+zsh -f /src/06_pipes_files.zsh
 globList=app.log,config.csv,readme.txt
 logFiles=1
 requestLines=2
 statusCounts=paid:3,pending:1,refunded:1
 
-## 08_real_world.zsh.out.txt
+## demos/zsh/07_errors.zsh · 2026-12-20T06:05:52.424Z · local-wsl
+zsh -f /src/07_errors.zsh
+caughtError=true
+afterFailure=continued
+setEExitCode=1
+scriptExitCode=0
+
+## demos/zsh/08_real_world.zsh · 2026-12-20T06:05:53.516Z · local-wsl
+zsh -f /src/08_real_world.zsh
 prepared=3
 renamed=1
 unchanged=2

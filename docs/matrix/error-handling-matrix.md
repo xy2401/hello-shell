@@ -134,7 +134,7 @@ scriptExitCode=0
 
 ### 退出码数值由命令定义，不由 shell 定义
 
-对比任务 01 的 `childExitCode=` 行：bash/zsh/fish 三份快照是 `childExitCode=1`，pwsh/python 两份是 `childExitCode=2`。失败的都是同一条 `ls`，差别在容器里的实现：alpine 的 busybox `ls` 失败退出 1，debian 的 GNU `ls` 失败退出 2。Windows 三体则统一是 `childExitCode=1`——失败命令换成了 `dir`（cmd 直接跑、powershell5/7 经 `cmd /c` 跑），而 `dir` 的失败码就是 1。shell 只是如实转述命令给出的数值——这也是为什么跨 shell 脚本不该硬编码「失败码 = 几」，只该判断「是否非零」。
+任务 01 保留了两种 `ls` 的实际行为。原 Alpine 快照中，Bash、Zsh 和 Fish 调用 BusyBox `ls` 时返回 1。新采集的 Zsh 5.9 使用 Debian 镜像，输出 `lsProvider=GNU` 和 `childExitCode=2`，与使用 GNU `ls` 的 pwsh、Python 一致。Windows 的 `dir` 在该例中返回 1。跨平台处理失败时先判断退出码是否非零，再依据具体工具解释数值。
 
 ## 小结
 

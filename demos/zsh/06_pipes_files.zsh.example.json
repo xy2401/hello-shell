@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "kind": "teaching-example",
+  "recipe": {
+    "sourceFile": "demos/zsh/06_pipes_files.zsh",
+    "language": "zsh",
+    "version": "5",
+    "versionArgv": [
+      "zsh",
+      "--version"
+    ],
+    "argv": [
+      "zsh",
+      "-f",
+      "/src/06_pipes_files.zsh"
+    ],
+    "files": [
+      {
+        "file": "demos/zsh/06_pipes_files.zsh",
+        "mount": "src/06_pipes_files.zsh",
+        "sha256": "bb0964bccf11666b765594c0a0bd4ce191150cffbd9657af565cc09cf46091bf"
+      },
+      {
+        "file": "demos/shared/fixtures/orders.csv",
+        "mount": "fixtures/orders.csv",
+        "sha256": "d80598d489104996e3fc6b4eff9046b2d0c208b80a8df1f5c678c34e15d99d7d"
+      },
+      {
+        "file": "demos/shared/fixtures/data/app.log",
+        "mount": "fixtures/data/app.log",
+        "sha256": "3d0b8c9c26f0ed94c06d58dec96abb2e4ce518ac140ff1693db9c2111369bf43"
+      },
+      {
+        "file": "demos/shared/fixtures/data/config.csv",
+        "mount": "fixtures/data/config.csv",
+        "sha256": "e7a3929e0913e80f475f937db1615bfa29484299e93ea55d8c87e92770c8078d"
+      },
+      {
+        "file": "demos/shared/fixtures/data/readme.txt",
+        "mount": "fixtures/data/readme.txt",
+        "sha256": "a948904f2f0f479b8f8197694b30184b0d2ed1c1cd2a1ec0fb85d299a192a447"
+      }
+    ],
+    "sourceSha256": "bb0964bccf11666b765594c0a0bd4ce191150cffbd9657af565cc09cf46091bf"
+  },
+  "origin": {
+    "engine": {
+      "name": "podman",
+      "version": "5.7.0",
+      "rootless": true
+    },
+    "execution": "local-wsl",
+    "sourceRepository": "https://github.com/xy2401/hello-shell",
+    "sourceSha": "1bc114b58edd0a2014d95fb8d348d06071d9dc72",
+    "sourceDirty": false,
+    "toolSha": "846f8bfb6b427941847c520d91b03b5ecedb745d",
+    "toolDirty": false,
+    "workflowUrl": null
+  },
+  "imageRef": "docker.io/zshusers/zsh@sha256:fbf7d12732ea085564d6900c40d044f9860e495f905018d34b5e1c2e1fbf878b",
+  "imageId": "sha256:a19bb8309d75f22af2f7d5d8def7c6b5107eb1ce9e610c651da81312ced4c4d5",
+  "capturedAt": "2026-12-20T06:05:51.213Z",
+  "versionResult": {
+    "stdout": "zsh 5.9 (x86_64-unknown-linux-gnu)\n",
+    "stderr": "",
+    "exitCode": 0,
+    "timeMs": 1114
+  },
+  "programResult": {
+    "stdout": "globList=app.log,config.csv,readme.txt\nlogFiles=1\nrequestLines=2\nstatusCounts=paid:3,pending:1,refunded:1\n",
+    "stderr": "",
+    "exitCode": 0,
+    "timeMs": 1198
+  },
+  "assertions": [
+    "runtime-version",
+    "matrix-06_pipes_files"
+  ],
+  "outputSha256": "a39f375897319b5a4ca2a241e5dec7d44cc936b42f059931f70ef8099a575917",
+  "recordSha256": "2178e001f048869acfd6e2ef8ed49c9dd8dfc5d0f20f1ba7f8556d376a747181"
+}

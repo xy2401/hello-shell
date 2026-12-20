@@ -1,8 +1,11 @@
 ---
 status: verified
-capturedAt: "2026-08-23T15:16:20.807Z"
-dockerImage: "hello-shell-zsh:local"
+capturedAt: 2026-12-20T06:05:57.485Z
+dockerImage: docker.io/zshusers/zsh@sha256:fbf7d12732ea085564d6900c40d044f9860e495f905018d34b5e1c2e1fbf878b
+imageId: sha256:a19bb8309d75f22af2f7d5d8def7c6b5107eb1ce9e610c651da81312ced4c4d5
+origin: {"engine":{"name":"podman","version":"5.7.0","rootless":true},"execution":"local-wsl","sourceRepository":"https://github.com/xy2401/hello-shell","sourceSha":"1bc114b58edd0a2014d95fb8d348d06071d9dc72","sourceDirty":false,"toolSha":"846f8bfb6b427941847c520d91b03b5ecedb745d","toolDirty":false,"workflowUrl":null}
 exitCode: 0
 ---
-PASS taskSnapshots: 9
+PASS inventoryImages: 1
+PASS checkedSessions: 9
 RESULT: all assertions passed

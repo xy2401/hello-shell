@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "kind": "teaching-example",
+  "recipe": {
+    "sourceFile": "demos/zsh/08_real_world.zsh",
+    "language": "zsh",
+    "version": "5",
+    "versionArgv": [
+      "zsh",
+      "--version"
+    ],
+    "argv": [
+      "zsh",
+      "-f",
+      "/src/08_real_world.zsh"
+    ],
+    "files": [
+      {
+        "file": "demos/zsh/08_real_world.zsh",
+        "mount": "src/08_real_world.zsh",
+        "sha256": "231ebe021c8d8522e8a6ad81f4b69d580bfa3f5b33128308ebb554382142cae4"
+      },
+      {
+        "file": "demos/shared/fixtures/data/app.log",
+        "mount": "fixtures/data/app.log",
+        "sha256": "3d0b8c9c26f0ed94c06d58dec96abb2e4ce518ac140ff1693db9c2111369bf43"
+      },
+      {
+        "file": "demos/shared/fixtures/data/config.csv",
+        "mount": "fixtures/data/config.csv",
+        "sha256": "e7a3929e0913e80f475f937db1615bfa29484299e93ea55d8c87e92770c8078d"
+      },
+      {
+        "file": "demos/shared/fixtures/data/readme.txt",
+        "mount": "fixtures/data/readme.txt",
+        "sha256": "a948904f2f0f479b8f8197694b30184b0d2ed1c1cd2a1ec0fb85d299a192a447"
+      }
+    ],
+    "sourceSha256": "231ebe021c8d8522e8a6ad81f4b69d580bfa3f5b33128308ebb554382142cae4"
+  },
+  "origin": {
+    "engine": {
+      "name": "podman",
+      "version": "5.7.0",
+      "rootless": true
+    },
+    "execution": "local-wsl",
+    "sourceRepository": "https://github.com/xy2401/hello-shell",
+    "sourceSha": "1bc114b58edd0a2014d95fb8d348d06071d9dc72",
+    "sourceDirty": false,
+    "toolSha": "846f8bfb6b427941847c520d91b03b5ecedb745d",
+    "toolDirty": false,
+    "workflowUrl": null
+  },
+  "imageRef": "docker.io/zshusers/zsh@sha256:fbf7d12732ea085564d6900c40d044f9860e495f905018d34b5e1c2e1fbf878b",
+  "imageId": "sha256:a19bb8309d75f22af2f7d5d8def7c6b5107eb1ce9e610c651da81312ced4c4d5",
+  "capturedAt": "2026-12-20T06:05:53.516Z",
+  "versionResult": {
+    "stdout": "zsh 5.9 (x86_64-unknown-linux-gnu)\n",
+    "stderr": "",
+    "exitCode": 0,
+    "timeMs": 1114
+  },
+  "programResult": {
+    "stdout": "prepared=3\nrenamed=1\nunchanged=2\nverify=ok\nreport=prepared=3,renamed=1,unchanged=2\n",
+    "stderr": "",
+    "exitCode": 0,
+    "timeMs": 1208
+  },
+  "assertions": [
+    "runtime-version",
+    "matrix-08_real_world"
+  ],
+  "outputSha256": "7f8a930da9fab8163955d962cf32ed49c91746324be2ea2b385aeeb0f31d3cc2",
+  "recordSha256": "875b068ef4b9e2a627303eb3ec8904c668af37a45f22c978c5248fb426d3455e"
+}

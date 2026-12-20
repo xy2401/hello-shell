@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "kind": "teaching-example",
+  "recipe": {
+    "sourceFile": "demos/zsh/00_env.zsh",
+    "language": "zsh",
+    "version": "5",
+    "versionArgv": [
+      "zsh",
+      "--version"
+    ],
+    "argv": [
+      "zsh",
+      "-f",
+      "/src/00_env.zsh"
+    ],
+    "files": [
+      {
+        "file": "demos/zsh/00_env.zsh",
+        "mount": "src/00_env.zsh",
+        "sha256": "3dd80d26b420c83a99531fdc173d24eb649aa5eff719c6848c9c7f88e82882aa"
+      }
+    ],
+    "sourceSha256": "3dd80d26b420c83a99531fdc173d24eb649aa5eff719c6848c9c7f88e82882aa"
+  },
+  "origin": {
+    "engine": {
+      "name": "podman",
+      "version": "5.7.0",
+      "rootless": true
+    },
+    "execution": "local-wsl",
+    "sourceRepository": "https://github.com/xy2401/hello-shell",
+    "sourceSha": "1bc114b58edd0a2014d95fb8d348d06071d9dc72",
+    "sourceDirty": false,
+    "toolSha": "846f8bfb6b427941847c520d91b03b5ecedb745d",
+    "toolDirty": false,
+    "workflowUrl": null
+  },
+  "imageRef": "docker.io/zshusers/zsh@sha256:fbf7d12732ea085564d6900c40d044f9860e495f905018d34b5e1c2e1fbf878b",
+  "imageId": "sha256:a19bb8309d75f22af2f7d5d8def7c6b5107eb1ce9e610c651da81312ced4c4d5",
+  "capturedAt": "2026-12-20T06:05:43.269Z",
+  "versionResult": {
+    "stdout": "zsh 5.9 (x86_64-unknown-linux-gnu)\n",
+    "stderr": "",
+    "exitCode": 0,
+    "timeMs": 1114
+  },
+  "programResult": {
+    "stdout": "version=zsh 5.9 (x86_64-unknown-linux-gnu)\nshell=zsh\nplatform=linux\n",
+    "stderr": "",
+    "exitCode": 0,
+    "timeMs": 1054
+  },
+  "assertions": [
+    "runtime-version",
+    "matrix-00_env"
+  ],
+  "outputSha256": "18eb9a46b35d428a4dc4471be18f8b6a7084a3fbd7f1c4030b2ea21cdaa60798",
+  "recordSha256": "05f15df1e6772ca642586d77cdc16dae686dd4c589110b2b9745962ba367993f"
+}
