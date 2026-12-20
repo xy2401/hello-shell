@@ -1,21 +1,68 @@
 ---
 status: verified
-capturedAt: "2026-08-23T15:16:21.340Z"
-dockerImage: "hello-shell-fish:local"
+capturedAt: 2026-12-20T06:22:53.252Z
+dockerImage: docker.io/purefish/docker-fish@sha256:b5812a3c5a8e1a1af37be5cebeade33be1681a9e5de7b0530014b1c991810a66
+imageId: sha256:f0c0d02d9ab1436642bfa2e44b2c153e888df1f22364f522f847fe900ea9cfa5
+origin: {"engine":{"name":"podman","version":"5.7.0","rootless":true},"execution":"local-wsl","sourceRepository":"https://github.com/xy2401/hello-shell","sourceSha":"a3d31db81744d8901683faebd4cda32ea744d3e0","sourceDirty":false,"toolSha":"9ddf41300b29842a0a94bbb33f6f39c5befeb963","toolDirty":false,"workflowUrl":null}
 exitCode: 0
 ---
-## 00_env.fish.out.txt
-version=fish, version 4.0.2
+## demos/fish/00_env.fish · 2026-12-20T06:22:38.258Z · local-wsl
+fish --no-config /src/00_env.fish
+version=fish, version 4.9.3
 shell=fish
 platform=linux
 
-## 06_pipes_files.fish.out.txt
+## demos/fish/01_hello_io.fish · 2026-12-20T06:22:40.545Z · local-wsl
+fish --no-config /src/01_hello_io.fish
+stdout: hello from fish
+lsProvider=GNU
+childExitCode=2
+scriptExitCode=0
+
+## demos/fish/02_variables_quoting.fish · 2026-12-20T06:22:41.742Z · local-wsl
+fish --no-config /src/02_variables_quoting.fish
+value=hello world
+wordCount=3
+interpolated=value-is-42
+starLiteral=a*b*c
+
+## demos/fish/03_args_parsing.fish · 2026-12-20T06:22:42.773Z · local-wsl
+fish --no-config /src/03_args_parsing.fish
+invocation=03_args_parsing.fish
+argCount=5
+firstArg=alice
+secondArg=bob smith
+verboseFlag=true
+nValue=3
+
+## demos/fish/04_control_flow.fish · 2026-12-20T06:22:43.904Z · local-wsl
+fish --no-config /src/04_control_flow.fish
+sum123=6
+paidCount=3
+loopFiles=3
+
+## demos/fish/05_functions_scope.fish · 2026-12-20T06:22:45.089Z · local-wsl
+fish --no-config /src/05_functions_scope.fish
+functionResult=42
+exitCodeReturn=7
+afterCall=outer
+
+## demos/fish/06_pipes_files.fish · 2026-12-20T06:22:46.163Z · local-wsl
+fish --no-config /src/06_pipes_files.fish
 globList=app.log,config.csv,readme.txt
 logFiles=1
 requestLines=2
 statusCounts=paid:3,pending:1,refunded:1
 
-## 08_real_world.fish.out.txt
+## demos/fish/07_errors.fish · 2026-12-20T06:22:47.359Z · local-wsl
+fish --no-config /src/07_errors.fish
+caughtError=true
+afterFailure=continued
+setEExitCode=1
+scriptExitCode=0
+
+## demos/fish/08_real_world.fish · 2026-12-20T06:22:48.504Z · local-wsl
+fish --no-config /src/08_real_world.fish
 prepared=3
 renamed=1
 unchanged=2

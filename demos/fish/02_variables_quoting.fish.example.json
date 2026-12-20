@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "kind": "teaching-example",
+  "recipe": {
+    "sourceFile": "demos/fish/02_variables_quoting.fish",
+    "language": "fish",
+    "version": "4",
+    "versionArgv": [
+      "fish",
+      "--version"
+    ],
+    "argv": [
+      "fish",
+      "--no-config",
+      "/src/02_variables_quoting.fish"
+    ],
+    "files": [
+      {
+        "file": "demos/fish/02_variables_quoting.fish",
+        "mount": "src/02_variables_quoting.fish",
+        "sha256": "cfc0660a4f07ca005073c62bfc9d0f2c050a300a721e93d3495925ec74cf9300"
+      }
+    ],
+    "sourceSha256": "cfc0660a4f07ca005073c62bfc9d0f2c050a300a721e93d3495925ec74cf9300"
+  },
+  "origin": {
+    "engine": {
+      "name": "podman",
+      "version": "5.7.0",
+      "rootless": true
+    },
+    "execution": "local-wsl",
+    "sourceRepository": "https://github.com/xy2401/hello-shell",
+    "sourceSha": "a3d31db81744d8901683faebd4cda32ea744d3e0",
+    "sourceDirty": false,
+    "toolSha": "9ddf41300b29842a0a94bbb33f6f39c5befeb963",
+    "toolDirty": false,
+    "workflowUrl": null
+  },
+  "imageRef": "docker.io/purefish/docker-fish@sha256:b5812a3c5a8e1a1af37be5cebeade33be1681a9e5de7b0530014b1c991810a66",
+  "imageId": "sha256:f0c0d02d9ab1436642bfa2e44b2c153e888df1f22364f522f847fe900ea9cfa5",
+  "capturedAt": "2026-12-20T06:22:41.742Z",
+  "versionResult": {
+    "stdout": "fish, version 4.9.3\n",
+    "stderr": "",
+    "exitCode": 0,
+    "timeMs": 1207
+  },
+  "programResult": {
+    "stdout": "value=hello world\nwordCount=3\ninterpolated=value-is-42\nstarLiteral=a*b*c\n",
+    "stderr": "",
+    "exitCode": 0,
+    "timeMs": 1019
+  },
+  "assertions": [
+    "runtime-version",
+    "matrix-02_variables_quoting"
+  ],
+  "outputSha256": "2d1d8d066bc2e83cc232a4265b2f6a95f398585578ad455da9df940bd922b713",
+  "recordSha256": "b438e1d200c44a0c93c4fc0027bc861d6391b16ed97f1270fd9fef449a7d2375"
+}

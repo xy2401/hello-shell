@@ -1,8 +1,11 @@
 ---
 status: verified
-capturedAt: "2026-08-23T15:16:21.340Z"
-dockerImage: "hello-shell-fish:local"
+capturedAt: 2026-12-20T06:22:53.252Z
+dockerImage: docker.io/purefish/docker-fish@sha256:b5812a3c5a8e1a1af37be5cebeade33be1681a9e5de7b0530014b1c991810a66
+imageId: sha256:f0c0d02d9ab1436642bfa2e44b2c153e888df1f22364f522f847fe900ea9cfa5
+origin: {"engine":{"name":"podman","version":"5.7.0","rootless":true},"execution":"local-wsl","sourceRepository":"https://github.com/xy2401/hello-shell","sourceSha":"a3d31db81744d8901683faebd4cda32ea744d3e0","sourceDirty":false,"toolSha":"9ddf41300b29842a0a94bbb33f6f39c5befeb963","toolDirty":false,"workflowUrl":null}
 exitCode: 0
 ---
-PASS taskSnapshots: 9
+PASS inventoryImages: 1
+PASS checkedSessions: 9
 RESULT: all assertions passed
