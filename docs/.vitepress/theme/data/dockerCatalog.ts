@@ -30,8 +30,8 @@ export const dockerCatalog: DockerCatalogEntry[] = [
     buildCommand: 'bash -n script.sh', runCommand: 'bash script.sh',
   },
   {
-    id: 'zsh', name: 'zsh', mode: 'custom-image', status: 'partial',
-    images: [{ role: 'runtime', tag: 'alpine:3.22 + zsh', digestKey: 'ALPINE_IMAGE', source: 'custom-official-base' }],
+    id: 'zsh', name: 'zsh', mode: 'container', status: 'partial',
+    images: [{ role: 'runtime', tag: 'zshusers/zsh:5.9', digestKey: 'ZSH_IMAGE', source: 'vendor' }],
     toolRoots: ['zsh builtins', '/usr/bin', '/bin'], keyTools: ['zsh', 'whence'],
     buildCommand: 'zsh -n script.zsh', runCommand: 'zsh script.zsh',
   },
