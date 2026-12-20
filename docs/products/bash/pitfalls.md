@@ -26,6 +26,17 @@ starLiteral=a*b*c
 
 **规避**：展开一律加双引号；确需分词时像 demo 一样显式写出来并加注释。通用规则见 [变量与引用](/matrix/quoting-variables)。
 
+### 实验：同一个变量能传几个参数
+
+在 `hello-shell` 根目录执行 `bash demos/pitfalls/bash-unquoted-expansion.sh`，对照两次 `set --` 后的参数个数。先看带空格的值，再看两个文件都能匹配的模式。脚本只在本次创建的临时目录中准备和清理样本。
+
+::: code-group
+<<< ../../../demos/pitfalls/bash-unquoted-expansion.sh{bash} [实验脚本]
+<<< ../../../demos/pitfalls/bash-unquoted-expansion.sh.out.txt{text} [历史快照]
+:::
+
+历史快照两次都从 2 个参数变成 1 个。第一次加引号保留了字符串中的空格，第二次保留了字面量 `*.txt`。复测时可在新终端先运行 `bash --version`，将版本和四行新输出另存后再比较。
+
 ## 陷阱 2：set -e 不是全局保险丝
 
 `set -e` 只在「未被守护」的失败命令处终止脚本；出现在 `if`/`while` 条件、`||`/`&&` 左侧的命令失败不会触发它，且它的作用域只到当前 shell。`demos/bash/07_errors.sh` 给出证据：

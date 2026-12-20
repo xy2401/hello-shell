@@ -1,2 +1,7 @@
 # This pilot script is executed unchanged in Linux containers from Windows/WSL.
 demos/bash/00_env.sh text eol=lf
+# The pitfall scripts also run directly under Unix shells.
+demos/pitfalls/*.sh text eol=lf
+demos/pitfalls/*.fish text eol=lf
+demos/pitfalls/*.zsh text eol=lf
+demos/pitfalls/*.bat text eol=crlf

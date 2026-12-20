@@ -81,7 +81,7 @@ paidCount=3
 loopFiles=3
 ```
 
-两点 fish 特色：算术不用 `$(( ))`，用内置 `math`；计数循环的数据来自**文件重定向** `< /fixtures/orders.csv` 而不是管道——fish 的管道段运行在子 shell 中，管道里 `while read` 内部的 `set` 带不回父 shell（见 [真实陷阱](./pitfalls)）。bash 用进程替换、zsh 直接接管道、fish 用重定向：同一任务三种写法，是三家管道语义差异的直接证据。
+fish 用内置的 `math` 做算术。这里通过 `< /fixtures/orders.csv` 直接读取文件，外层的 `paid` 在循环结束后仍可见。换成管道向 `while read` 传入数据也能更新外层的计数器，关键在于循环内使用 `set paid ...` 更新已有变量。参看[管道与作用域实验](./pitfalls#实验-比较管道循环和命令替换)。
 
 ## 函数：function/end，return 回退出码
 

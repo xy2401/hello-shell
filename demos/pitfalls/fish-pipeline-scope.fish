@@ -1,6 +1,6 @@
 #!/usr/bin/env fish
-# A pipeline segment runs in a subshell, so its variable changes do not return.
-set count 0
+# Both loops update the existing outer variable. A new local would shadow it.
+set -l count 0
 printf 'one\ntwo\n' | while read -l line
     set count (math $count + 1)
 end

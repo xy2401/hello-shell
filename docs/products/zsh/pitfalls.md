@@ -57,6 +57,17 @@ leftovers=( /tmp/work/data/*.log(N) )
 
 改名完成后 `*.log` 已无匹配，正是 `(N)` 让校验步骤安全通过，输出 `demos/zsh/08_real_world.zsh.out.txt` 给出 `verify=ok`。bash 版同一任务靠 `[ -f "$f" ]` 逐一遍历兜底（见 [bash 语法骨架](/products/bash/syntax)），两家写法再次分岔。
 
+### 实验：空目录中尝试两次匹配
+
+进入 `hello-shell` 根目录，记录 `zsh --version` 后执行 `zsh -f demos/pitfalls/zsh-nomatch.zsh`。脚本创建一个空目录，并在子进程中尝试第一次匹配，便于报告错误后继续检查第二种写法。
+
+::: code-group
+<<< ../../../demos/pitfalls/zsh-nomatch.zsh{zsh} [实验脚本]
+<<< ../../../demos/pitfalls/zsh-nomatch.zsh.out.txt{text} [历史快照]
+:::
+
+核对新输出中的 `nomatch` 和 `nullGlobCount`。历史快照里的 `error` 表示未匹配的模式阻止了命令执行，`0` 表示加了 `(N)` 的模式生成空数组。后者适合允许输入文件为空的批处理。
+
 ## 避坑清单
 
 - 需要分词就显式写 `${=var}`，不要假设 bash 的隐式分词；

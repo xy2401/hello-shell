@@ -1,6 +1,6 @@
 # fish 真实陷阱
 
-> 本页结论：fish 的陷阱集中在三处——语法与 POSIX 不兼容，bash/zsh 脚本无法直接运行；管道段运行在子 shell 中，管道内改变量带不回来；`$status` 会被下一条命令立刻覆盖，必须即时保存。每个陷阱都有 `demos/fish/` 的脚本与输出证据。
+> 移植 bash 脚本时，先检查 fish 的语法、循环中的变量作用域，以及读取 `$status` 的时机。下面用脚本和历史快照逐项核对。
 
 ## 陷阱 1：语法不兼容 POSIX——bash 脚本不能直接跑
 
@@ -17,9 +17,11 @@ fish 刻意不追随 POSIX/Bourne 语法。把 bash 脚本原样交给 fish，�
 
 fish 适合编写本机工具和交互配置。分享脚本前，应明确所需的解释器。对比[任务 03](/matrix/experiments?task=03) 可见，三种脚本都能保留 `secondArg=bob smith`，但脚本名后缀和参数解析写法各有区别。
 
-## 陷阱 2：管道段在子 shell 中运行，管道内改变量带不回来
+## 陷阱 2：在循环里遮蔽了外层计数器
 
-fish 管道的每一段都运行在子 shell 里，`cmd | while read` 内部的 `set` 在管道结束后随之消失。`demos/fish/04_control_flow.fish` 因此**刻意不用管道**喂循环，而用文件重定向：
+在 fish 中，`cmd | while read` 的循环可以修改外层变量。先在循环外用 `set -l paid 0` 声明计数器，循环内的 `set paid ...` 会更新已有变量。如果在循环体内又写 `set -l paid ...`，新变量就遮蔽了外层的同名变量。详见 [fish 的管道与子进程说明](https://fishshell.com/docs/current/fish_for_bash_users.html#subshells)和 [set 的作用域规则](https://fishshell.com/docs/current/cmds/set.html)。
+
+`demos/fish/04_control_flow.fish` 从文件直接读取订单，循环内只更新外层计数器。
 
 ```fish
 set -l paid 0
@@ -31,7 +33,20 @@ end < /fixtures/orders.csv
 echo "paidCount=$paid"
 ```
 
-输出 `paidCount=3`——计数留在了当前 shell。同一任务的另两家给出了对照写法：bash 用进程替换 `done < <(tail ...)`（[bash 语法骨架](/products/bash/syntax)），zsh 的管道最后一段本就在当前 shell、可以直接 `tail ... | while read`（[zsh 语法骨架](/products/zsh/syntax)）。需要命令输出喂循环时，fish 的通用解法是先捕获 `(cmd)` 再遍历，或用 `begin ... end < (cmd)` 重定向。
+输出 `paidCount=3`。同一任务也可对照 [bash 的进程替换](/products/bash/syntax)和 [zsh 的管道循环](/products/zsh/syntax)。
+
+### 实验：比较管道循环和命令替换
+
+在 `hello-shell` 根目录记录 `fish --version`，再执行 `fish --no-config demos/pitfalls/fish-pipeline-scope.fish`。两次循环都处理两行，循环体都更新外层的 `count`。按上述作用域规则，预期 `afterPipeline` 和 `afterCapture` 均为 2。
+
+::: warning 历史快照待复核
+原记录中的 `afterPipeline=0` 与以上预期不符，且没有附带解释器版本。请保留原记录，复测时另存版本和输出。可尝试仅将第一处递增改为 `set -l count (math $count + 1)`，观察循环结束后外层变量的值。
+:::
+
+::: code-group
+<<< ../../../demos/pitfalls/fish-pipeline-scope.fish{fish} [实验脚本]
+<<< ../../../demos/pitfalls/fish-pipeline-scope.fish.out.txt{text} [历史快照，待复核]
+:::
 
 ## 陷阱 3：$status 覆盖极快，必须立即保存
 
@@ -57,7 +72,7 @@ set -l result $status
 ## 避坑清单
 
 - 分发给他人的脚本用 bash 写；fish 脚本只为 fish 环境而写；
-- 循环要累计变量时，数据经 `< 文件` 或 `(cmd)` 捕获进入，不走管道；
+- 在循环外声明计数器，循环内用 `set` 更新，避免用 `set -l` 遮蔽外层变量。
 - `$status` 在下一条命令前存入变量；函数回值用 `echo` + 括号捕获，`return` 只传 0–255 状态；
 - 从 bash 移植逻辑时，对照 [语法骨架](./syntax) 的独特处速记表逐项改写。
 

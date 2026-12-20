@@ -25,8 +25,16 @@ dir "%FIXTURES%\no-such-dir" >nul 2>nul
 if !ERRORLEVEL! neq 0 set "CAUGHT=true"
 ```
 
-同理，循环体内读自己刚 `set` 的变量也必须用 `!VAR!`。这也是本仓库所有
-cmd demo 第一行都开 `EnableDelayedExpansion` 的原因。
+### 实验：同一行变量为何读到两个值
+
+在 Windows 的 cmd 中进入 `hello-shell` 根目录，先用 `ver` 记录版本，再运行 `cmd /d /c demos\pitfalls\cmd-delayed-expansion.bat`。脚本在进入括号块前写入 `before`，进入块后再写入 `after`。
+
+::: code-group
+<<< ../../../demos/pitfalls/cmd-delayed-expansion.bat{bat} [实验脚本]
+<<< ../../../demos/pitfalls/cmd-delayed-expansion.bat.out.txt{text} [历史快照]
+:::
+
+对照新输出和历史快照，`percent` 对应解析整个块时的值，`delayed` 对应执行第二条 `echo` 时的值。将两行 `echo` 移到括号外再试，观察两次读取能否得到同一个值。
 
 ## 陷阱二：空格路径必须带引号
 

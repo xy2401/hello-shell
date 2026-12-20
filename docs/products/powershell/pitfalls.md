@@ -76,6 +76,17 @@ Write-Output "setEExitCode=$LASTEXITCODE"
 各 shell 的失败信号对照见
 [错误处理矩阵](/matrix/error-handling-matrix)。
 
+### 实验：连续检查两种失败
+
+在 `hello-shell` 根目录用 `pwsh --version` 记录版本，再运行 `pwsh -NoProfile -File demos/pitfalls/powershell-last-exit-code.ps1`。子进程先以 7 退出，接着让 `Get-Content` 读取一个不存在的文件。脚本在失败后立即保存 `$?`。
+
+::: code-group
+<<< ../../../demos/pitfalls/powershell-last-exit-code.ps1{powershell} [实验脚本]
+<<< ../../../demos/pitfalls/powershell-last-exit-code.ps1.out.txt{text} [历史快照]
+:::
+
+对照三行输出。中间的 `false` 表示 cmdlet 失败，两端的 7 都来自先前启动的进程。即使使用 `SilentlyContinue` 隐藏错误文本，仍能通过 `$?` 观察这次失败。
+
 ## 陷阱四：路径分隔符跨平台用 Join-Path
 
 Windows 是 `\`，Linux/macOS 是 `/`；PS5 只存在于 Windows 所以旧脚本
