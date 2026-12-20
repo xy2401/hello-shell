@@ -15,7 +15,8 @@ export function checkTaskOutput(stem, runtime, extension, text) {
   const expected = {
     '00_env': { version: /\d/, shell: runtime, platform: windows ? 'windows' : 'linux' },
     '01_hello_io': {
-      childExitCode: ['pwsh', 'python'].includes(runtime) ? '2' : '1',
+      ...(runtime === 'zsh' ? { lsProvider: /^(GNU|BusyBox)$/ } : {}),
+      childExitCode: ['pwsh', 'python'].includes(runtime) || (runtime === 'zsh' && fields.get('lsProvider') === 'GNU') ? '2' : '1',
       scriptExitCode: '0',
     },
     '02_variables_quoting': { value: 'hello world', wordCount: '3', interpolated: 'value-is-42', starLiteral: 'a*b*c' },

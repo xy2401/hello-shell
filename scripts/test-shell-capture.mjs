@@ -18,6 +18,16 @@ test('矩阵按运行体核对字段，拦截篡改、缺失和重复值', () =>
 });
 
 
+test('zsh 保留 ls 实现及对应的实际失败码', () => {
+  const check = (provider, code) => checkTaskOutput('01_hello_io', 'zsh', 'zsh',
+    'stdout: hello from zsh\nlsProvider=' + provider + '\nchildExitCode=' + code + '\nscriptExitCode=0\n');
+  check('GNU', 2);
+  check('BusyBox', 1);
+  assert.throws(() => check('GNU', 1), /childExitCode/);
+  assert.throws(() => check('BusyBox', 2), /childExitCode/);
+  assert.throws(() => check('unknown', 1), /lsProvider/);
+});
+
 test('5 个容器运行体 × 9 个任务只挂载本任务来源和输入', () => {
   assert.equal(shellExamples.size, 45);
   for (const item of shellExamples.values()) {
