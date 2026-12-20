@@ -10,7 +10,8 @@
     "docs:dev": "vitepress dev docs --host 127.0.0.1 --port 24040 --strictPort",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs --host 127.0.0.1 --port 24040 --strictPort",
-    "collect:docker": "node scripts/run-docker-demos.js",
+    "collect:examples": "node scripts/run-docker-demos.js",
+    "collect:tools": "node scripts/collect-tooling.js",
     "check:docker-catalog": "node scripts/check-docker-catalog.js",
     "check:matrix-experiments": "node scripts/check-matrix-experiments.js",
     "check:versions": "node scripts/check-version-docs.js",
@@ -21,8 +22,11 @@
     "test:capture": "node --test scripts/test-shell-capture.mjs",
     "test": "npm run test:container-runtimes && npm run test:capture",
     "check": "npm run check:versions && npm run check:installs && npm run check:project && npm run check:container-runtimes && npm run check:docker-catalog && npm run check:matrix-experiments && npm test && npm run docs:build",
-    "docker:plan": "node scripts/docker-pilot.mjs plan",
-    "docker:check": "node scripts/docker-pilot.mjs check-manifest"
+    "docker:plan": "node scripts/shared-capture/project.mjs plan --manifest support/docker/bash-env.json",
+    "docker:check": "node scripts/shared-capture/project.mjs check-manifest --manifest support/docker/bash-env.json",
+    "docker:run": "node scripts/shared-capture/project.mjs run --manifest support/docker/bash-env.json",
+    "docker:verify": "node scripts/shared-capture/project.mjs check-evidence --manifest support/docker/bash-env.json",
+    "docker:import": "node scripts/shared-capture/project.mjs import-evidence --manifest support/docker/bash-env.json"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

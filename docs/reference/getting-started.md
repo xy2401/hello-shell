@@ -1,6 +1,6 @@
 # 快速上手
 
-> 本页结论：克隆仓库 → `npm install` → `npm run docs:dev` 就能读全站；输出快照有两种采集方式：Linux 容器用 `npm run collect:docker`，Windows 侧用 `pwsh scripts/collect-windows.ps1`（需 Windows 环境，没有就交给 GitHub Actions 的 collect-windows-outputs workflow）；读 demos 目录时，脚本与同名 `*.out.txt` 快照永远并排。
+> 启动文档站只需安装项目依赖并执行 `npm run docs:dev`。Linux 与 Windows 分开采集，阅读页面不需要启动容器。
 
 ## 环境要求
 
@@ -29,17 +29,17 @@ npm run check        # 静态检查 + 文档构建
 
 ## 两种采集方式
 
-所有 `demos/**/*.out.txt` 都是「真跑出来的」，采集入口分平台：
-
-### 1. Linux 容器采集：`npm run collect:docker`
+### 1. Linux 容器采集
 
 ```bash
-npm run collect:docker
+npm run collect:examples -- --example demos/bash/06_pipes_files.sh --plan
+npm run collect:examples -- --lang bash --version 5.2 --plan
+npm run collect:tools -- --lang bash --plan
 ```
 
-- 实际执行 `scripts/run-docker-demos.js`，在容器内运行 bash / zsh / fish / pwsh / python 的全部任务并刷新快照。
-- 镜像按 [版本政策](/reference/version-policy) 做 tag+digest 双锁定，锁定值在仓库根目录 `.env.versions`。
-- zsh 与 fish 无官方独立镜像，统一以 digest 锁定的 alpine 为基底、在 `demos/zsh/Dockerfile`、`demos/fish/Dockerfile` 内用 apk 安装。
+公共工具使用同级 `../hello-docker` 或 `HELLO_DOCKER_HOME`。上面三条命令只看计划。去掉 `--plan` 后，WSL 仅允许 rootless Podman。工具检查已有镜像，仅读取所选脚本和必需的输入，按任务核验断言，输出同名 `*.example.json`。使用 `--image` 可指定完整 `sha256:` 镜像 ID 或仓库摘要。zsh、fish 必须指定已有的自建镜像。
+
+教学示例与工具清单分开采集。后者读取同镜像已通过核验的任务记录。云端手动工作流可使用 Docker 或 Podman，仅显式勾选 `prepare` 时预取已选的固定摘要。结果只作为 artifact 供审阅。
 
 ### 2. Windows 采集：`pwsh scripts/collect-windows.ps1`
 

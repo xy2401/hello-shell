@@ -13,10 +13,10 @@
 **Linux：bash、zsh、fish、pwsh、python**
 
 ```bash
-npm run collect:docker
+npm run collect:examples -- --example demos/bash/06_pipes_files.sh --plan
 ```
 
-采集器使用 `.env.versions` 中以 tag 和 digest 锁定的镜像。zsh、fish 基于锁定的 Alpine 镜像构建，脚本输出写回源码旁的快照文件。
+`--plan` 仅显示计划。WSL 中移除它后使用已有的 rootless Podman 镜像，写入同名 `*.example.json`。支持 `--lang bash` 等运行体选择，zsh 和 fish 需用 `--image` 指定已有镜像 ID 或摘要。详见[采集步骤](/reference/getting-started)。
 
 **Windows：cmd、PowerShell 5、PowerShell 7**
 

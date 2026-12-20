@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkTaskOutput } from './matrix-assertions.js'
+import { readShellExample } from './example-config.js'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -35,7 +36,7 @@ function checkMatrixFiles() {
       const source = `demos/${runtime.directory}/${task.stem}.${runtime.extension}`
       const snapshot = `${source}.out.txt`
       requireFile(source)
-      const text = requireFile(snapshot)
+      const text = readShellExample(ROOT, source)?.output ?? requireFile(snapshot)
       checkTaskOutput(task.stem, runtime.directory, runtime.extension, text)
       if (['bash', 'zsh', 'fish'].includes(runtime.directory)) trio.add(normalize(text).trimEnd())
       variants += 1

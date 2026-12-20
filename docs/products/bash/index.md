@@ -24,7 +24,7 @@ platform=linux
 ```
 
 - 运行镜像：`bash:5.2`，tag+digest 双锁定，登记在仓库根 `.env.versions`（`BASH_IMAGE=...`）；
-- 采集方式：`scripts/run-docker-demos.js` 把 `demos/bash/` 只读挂载进容器，逐个运行脚本，stdout 写入源码旁同名 `*.out.txt`；
+- 使用 `npm run collect:examples -- --lang bash` 选择九项任务。同名 `*.example.json` 保存实测来源与断言，旧快照保留。
 - 快照只收录 stdout：`01_hello_io` 里发往 stderr 的那一行不会出现在快照里，这是刻意的流分离设计。
 
 ## 统一任务覆盖（9 任务）

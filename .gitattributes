@@ -1,5 +1,9 @@
 # This pilot script is executed unchanged in Linux containers from Windows/WSL.
 demos/bash/00_env.sh text eol=lf
+/.env.versions text eol=lf
+/support/docker/** text eol=lf
+/demos/*/docker-pilot/** -text
+/demos/**/*.example.json -text
 # The pitfall scripts also run directly under Unix shells.
 demos/pitfalls/*.sh text eol=lf
 demos/pitfalls/*.fish text eol=lf

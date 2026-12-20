@@ -1,111 +1,88 @@
-name: collect-docker-outputs
-
+name: Collect teaching examples
 on:
   workflow_dispatch:
-
-concurrency:
-  group: shell-evidence-main
-  cancel-in-progress: false
-
+    inputs:
+      tool_sha:
+        description: Published 40-character hello-docker commit SHA
+        type: string
+        required: true
+      example:
+        description: Single registered path, including demos/
+        type: string
+      lang:
+        description: Language or runtime ID (required when example is empty)
+        type: string
+      version:
+        description: Optional toolchain version filter
+        type: string
+      image:
+        description: Override one image family with a local ID or pinned repository digest
+        type: string
+      engine:
+        type: choice
+        options: [docker, podman]
+        default: docker
+      prepare:
+        description: Explicitly fetch only the selected digest references on this runner
+        type: boolean
+        default: false
+permissions:
+  contents: read
 jobs:
-  collect-and-build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-
-    permissions:
-      contents: write
-
-    steps:
-      - name: 检出项目代码
-        uses: actions/checkout@v4
-        with:
-          ref: main
-
-      - name: 配置 Node.js 环境
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
-
-      - name: 安装依赖
-        run: npm ci
-
-      - name: 运行 Linux Shell 容器化输出采集
-        run: npm run collect:docker
-
-      - name: 验证项目与 VitePress 生产构建
-        run: npm run check
-
-      - name: 提交 Linux Docker 证据到 main
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- .env.versions ':(glob)demos/bash/*.out.txt' ':(glob)demos/zsh/*.out.txt' ':(glob)demos/fish/*.out.txt' ':(glob)demos/pwsh/*.out.txt' ':(glob)demos/python/*.out.txt' ':(glob)demos/bash/docker/*.out.txt' ':(glob)demos/zsh/docker/*.out.txt' ':(glob)demos/fish/docker/*.out.txt' ':(glob)demos/powershell/docker/inventory.out.txt' ':(glob)demos/powershell/docker/session.out.txt' ':(glob)demos/powershell/docker/assert.out.txt'
-          if git diff --cached --quiet; then
-            echo "Linux Docker evidence is unchanged."
-            exit 0
-          fi
-          git commit -m "chore: update Linux Docker evidence (run $GITHUB_RUN_ID)"
-          git push origin HEAD:main
-
-      - name: 上传 Linux Docker 证据备份
-        uses: actions/upload-artifact@v4
-        with:
-          name: hello-shell-linux-docker-evidence-${{ github.run_id }}
-          path: |
-            .env.versions
-            demos/bash/*.out.txt
-            demos/zsh/*.out.txt
-            demos/fish/*.out.txt
-            demos/pwsh/*.out.txt
-            demos/python/*.out.txt
-            demos/bash/docker/*.out.txt
-            demos/zsh/docker/*.out.txt
-            demos/fish/docker/*.out.txt
-            demos/powershell/docker/inventory.out.txt
-            demos/powershell/docker/session.out.txt
-            demos/powershell/docker/assert.out.txt
-          include-hidden-files: true
-          if-no-files-found: error
-
-  collect-windows-native:
-    needs: collect-and-build
-    runs-on: windows-latest
+  collect:
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
-    permissions:
-      contents: write
+    env:
+      HELLO_DOCKER_TOOL_SHA: ${{ inputs.tool_sha }}
+      HELLO_DOCKER_HOME: ${{ github.workspace }}/hello-docker
+      EXAMPLE: ${{ inputs.example }}
+      LANG_ID: ${{ inputs.lang }}
+      VERSION: ${{ inputs.version }}
+      IMAGE: ${{ inputs.image }}
+      ENGINE: ${{ inputs.engine }}
+      PREPARE: ${{ inputs.prepare }}
     steps:
+      - name: Validate tool and selection
+        run: |
+          [[ "$HELLO_DOCKER_TOOL_SHA" =~ ^[a-f0-9]{40}$ ]]
+          [[ -n "$EXAMPLE" || -n "$LANG_ID" ]]
+          [[ "$ENGINE" == docker || "$ENGINE" == podman ]]
       - uses: actions/checkout@v4
         with:
-          ref: main
-      - name: 采集 cmd、Windows PowerShell 5 与 PowerShell 7
-        run: pwsh -NoProfile -File scripts/collect-windows.ps1
-      - name: 核对任务快照与平台差异
-        run: node scripts/check-matrix-experiments.js
-      - name: 提交 Windows 原生证据到 main
-        shell: pwsh
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- ':(glob)demos/cmd/*.out.txt' ':(glob)demos/powershell5/*.out.txt' ':(glob)demos/powershell7/*.out.txt' ':(glob)demos/cmd/docker/*.out.txt' ':(glob)demos/powershell/docker/native.*.out.txt'
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          git diff --cached --quiet
-          if ($LASTEXITCODE -eq 0) {
-            Write-Output "Windows native evidence is unchanged."
-            exit 0
-          }
-          git commit -m "chore: update Windows shell evidence (run $env:GITHUB_RUN_ID)"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          git push origin HEAD:main
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: 上传 Windows 原生证据备份
-        uses: actions/upload-artifact@v4
+          path: product
+          persist-credentials: false
+      - uses: actions/checkout@v4
         with:
-          name: hello-shell-windows-native-evidence-${{ github.run_id }}
-          path: |
-            demos/cmd/*.out.txt
-            demos/powershell5/*.out.txt
-            demos/powershell7/*.out.txt
-            demos/cmd/docker/*.out.txt
-            demos/powershell/docker/native.*.out.txt
+          repository: xy2401/hello-docker
+          ref: ${{ inputs.tool_sha }}
+          path: hello-docker
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Capture registered examples
+        working-directory: product
+        run: |
+          args=("--engine=$ENGINE")
+          if [[ -n "$EXAMPLE" ]]; then args+=("--example=$EXAMPLE"); fi
+          if [[ -n "$LANG_ID" ]]; then args+=("--lang=$LANG_ID"); fi
+          if [[ -n "$VERSION" ]]; then args+=("--version=$VERSION"); fi
+          if [[ -n "$IMAGE" ]]; then args+=("--image=$IMAGE"); fi
+          plan="$RUNNER_TEMP/examples.json"
+          node scripts/run-docker-demos.js "${args[@]}" --plan > "$plan"
+          if [[ "$PREPARE" == true ]]; then
+            while IFS= read -r ref; do
+              "$ENGINE" pull "$ref"
+            done < <(jq -r '.[].imageRef | select(contains("@sha256:"))' "$plan" | sort -u)
+          fi
+          node scripts/run-docker-demos.js "${args[@]}"
+          mkdir ../evidence
+          while IFS= read -r src; do
+            cp --parents -- "$src.example.json" ../evidence/
+          done < <(jq -r '.[].sourceFile' "$plan")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: teaching-examples-${{ github.run_id }}
+          path: evidence/
           if-no-files-found: error
+          retention-days: 14

@@ -37,6 +37,6 @@ cmd / PowerShell 5 / PowerShell 7 使用 GitHub **windows-latest runner 内置 /
 锁定要升级时，严格走四步，避免「版本变了但结论没跟上」：
 
 1. **更新 `.env.versions`**：替换为新 tag 并重新实测 digest，同时更新 `checkedAt` 日期。
-2. **重跑采集**：`npm run collect:docker`（Linux）；Windows 侧经 workflow_dispatch 手动触发 collect-windows-outputs workflow 重跑。
-3. **审查输出差异**：逐条 `git diff demos/**/*.out.txt`，确认行为变化是「预期内升级」还是「需要记录的差异」。
+2. **重跑采集**。Linux 先用 `npm run collect:examples -- --lang bash --plan` 核对计划。Windows 经 workflow_dispatch 手动触发 collect-windows-outputs。
+3. **审查输出差异**。逐条检查 Linux 的 `*.example.json` 与 Windows 的 `*.out.txt`，核实版本及行为变化。
 4. **更新文档**：把受影响的分卷页、矩阵页、本页锁定表一并更新，保持结论与新输出一致。

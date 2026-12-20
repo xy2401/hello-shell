@@ -24,7 +24,7 @@ platform=linux
 ```
 
 - fish 没有官方独立镜像：以 tag+digest 双锁定的 `alpine:3.22` 为基底 `apk add --no-cache fish` 内装（见 `demos/fish/Dockerfile`，基底镜像登记在仓库根 `.env.versions` 的 `ALPINE_IMAGE`）；
-- 采集方式：`scripts/run-docker-demos.js` 先构建该 Dockerfile，再在容器内逐个运行 `demos/fish/*.fish`，stdout 写入源码旁同名 `*.out.txt`；
+- 使用 `npm run collect:examples -- --lang fish` 选择九项任务，通过 `--image` 指定已构建的镜像 ID 或仓库摘要。同名 `*.example.json` 保存实测来源与断言，旧快照保留。
 - 快照只收录 stdout：`01_hello_io` 里发往 stderr 的那一行不会出现在快照里。
 
 ## 统一任务覆盖（9 任务）

@@ -127,7 +127,7 @@ npm install              # Node.js 20.19+ 或 22.16+，具体范围见 package.j
 npm run docs:dev         # 独立启动默认 http://127.0.0.1:24040，以终端输出为准
 
 # 重新采集所有输出（需 Docker）
-npm run collect:docker  # 容器内运行全部 9 个任务，刷新 *.out.txt 快照
+npm run collect:examples -- --lang bash --plan  # 查看 Bash 九项任务和所需镜像
 ```
 
 以上命令在 hello-shell 仓库根目录执行。环境要求与完整说明见 [快速上手](/reference/getting-started)。

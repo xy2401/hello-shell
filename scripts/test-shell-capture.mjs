@@ -1,10 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import path from 'node:path';
-import { collectOutputs } from './run-docker-demos.js';
+import { shellExamples } from './example-config.js';
+import { makeRecord, verifyRecord, sources } from './shared-capture/examples/record.mjs';
+import { fileURLToPath } from 'node:url';
 import { checkTaskOutput } from './matrix-assertions.js';
-
-const sample = args => 'this batch ' + args.at(-1) + '\n';
 
 test('矩阵按运行体核对字段，拦截篡改、缺失和重复值', () => {
   const sample = 'globList=app.log,config.csv,readme.txt\nlogFiles=1\nrequestLines=2\nstatusCounts=paid:3,pending:1,refunded:1\n';
@@ -18,27 +17,37 @@ test('矩阵按运行体核对字段，拦截篡改、缺失和重复值', () =>
   checkTaskOutput('06_pipes_files', 'cmd', 'bat', cmd);
 });
 
-test('45 个任务逐个执行，工具会话只使用本批次输出', () => {
-  const outputs = collectOutputs(sample);
-  const tools = [...outputs].filter(([file]) => path.basename(path.dirname(file)) === 'docker');
-  assert.equal(outputs.size, 45 + 12);
-  assert.equal(tools.length, 12);
-  for (const [file, text] of tools) {
-    assert.match(text, /^status: verified$/m);
-    if (file.endsWith('session.out.txt')) assert.equal((text.match(/this batch \/demos\//g) || []).length, 3);
-    if (file.endsWith('assert.out.txt')) assert.match(text, /PASS taskSnapshots: 9\nRESULT: all assertions passed/);
+
+test('5 个容器运行体 × 9 个任务只挂载本任务来源和输入', () => {
+  assert.equal(shellExamples.size, 45);
+  for (const item of shellExamples.values()) {
+    assert.equal(item.argv.at(-1).split('/').at(-1), item.sourceFile.split('/').at(-1));
+    assert(!item.argv.join(' ').includes('docker'));
+    assert.equal(item.extraFiles.length, /\/(04|06)_/.test(item.sourceFile) ? 4 : item.sourceFile.includes('/08_') ? 3 : 0);
   }
 });
 
-test('拒绝以已有文件补缺失、空白或执行失败的任务', () => {
-  assert.throws(() => collectOutputs(sample, 'missing-directory'), /ENOENT/);
-  assert.throws(() => collectOutputs(args => args.at(-1).endsWith('08_real_world.py') ? ' ' : sample(args)), /无输出/);
-  assert.throws(() => collectOutputs(args => {
-    if (args.at(-1).endsWith('06_pipes_files.fish')) throw new Error('command failed');
-    return sample(args);
-  }), /command failed/);
-});
-
-test('清单命令未返回结果时停止生成 verified', () => {
-  assert.throws(() => collectOutputs(args => args[0] === 'image' ? '' : sample(args)), /inspect 无输出/);
+test('对来源、版本、输入数据及脚本输出逐一核对', () => {
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  const item = shellExamples.get('demos/bash/04_control_flow.sh');
+  const inputs = sources(root, item);
+  assert.equal(inputs.length, 5);
+  const imageId = 'sha256:' + 'a'.repeat(64);
+  const step = stdout => ({ stdout, stderr: '', exitCode: 0, timeMs: 5 });
+  const result = {
+    origin: {
+      engine: { name: 'podman', rootless: true, version: '5.7.0' }, execution: 'local-wsl',
+      sourceRepository: 'https://github.com/xy2401/hello-shell', sourceSha: '1'.repeat(40), sourceDirty: false,
+      toolSha: '2'.repeat(40), toolDirty: false, workflowUrl: null,
+    },
+    imageRef: imageId, imageId, capturedAt: '2026-12-20T00:00:00.000Z',
+    versionResult: step('GNU bash, version 5.2.0'),
+    programResult: step('sum123=6\npaidCount=3\nloopFiles=3\n'),
+  };
+  const record = makeRecord(item, inputs, result);
+  assert.equal(verifyRecord(root, item, record).output, result.programResult.stdout);
+  assert.throws(() => makeRecord(item, inputs, { ...result, programResult: step('ok') }), /sum123/);
+  assert.throws(() => makeRecord(item, inputs, { ...result, versionResult: step('fish, version 4.0.2') }));
+  inputs[1].sha256 = 'b'.repeat(64);
+  assert.throws(() => verifyRecord(root, item, makeRecord(item, inputs, result)), /changed/);
 });

@@ -35,10 +35,19 @@
         </div>
         <div>
           <dt>采集</dt>
-          <dd>{{ variant.runtime.collection }}</dd>
+          <dd v-if="evidence">{{ evidence.execution === 'local-wsl' ? 'WSL' : 'GitHub Actions' }} · {{ evidence.engine.name }} {{ evidence.engine.version }}</dd>
+          <dd v-else>{{ variant.runtime.collection }}</dd>
         </div>
       </dl>
       <p><span>验证点</span>{{ variant.task.verification }}</p>
+      <details v-if="evidence">
+        <summary>查看运行版本与来源</summary>
+        <p>{{ evidence.runtime }} · {{ evidence.capturedAt }} · {{ evidence.engine.rootless ? 'Rootless' : 'Rootful' }}</p>
+        <p>镜像 ID <code>{{ evidence.imageId }}</code></p>
+        <p>容器内命令 <code>{{ evidence.command }}</code></p>
+        <p>产品 {{ evidence.sourceSha.slice(0, 12) }}{{ evidence.sourceDirty ? '（含本地改动）' : '' }} · 工具 {{ evidence.toolSha.slice(0, 12) }}{{ evidence.toolDirty ? '（含本地改动）' : '' }}</p>
+        <a v-if="evidence.workflowUrl" :href="evidence.workflowUrl">查看采集工作流</a>
+      </details>
     </div>
 
     <div class="matrix-panels">
@@ -100,6 +109,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { data as matrixEvidence } from '../data/matrixEvidence.data'
 import {
   getMatrixVariant,
   matrixRuntimes,
@@ -117,7 +127,12 @@ const highlightedOutput = ref('')
 let copyTimer: ReturnType<typeof setTimeout> | undefined
 let highlightSequence = 0
 
-const variant = computed(() => getMatrixVariant(selectedTaskId.value, selectedRuntimeId.value))
+const variant = computed(() => {
+  const item = getMatrixVariant(selectedTaskId.value, selectedRuntimeId.value)
+  const record = matrixEvidence[item.sourcePath]
+  return record ? { ...item, output: record.output, outputFile: item.sourceFile + '.example.json' } : item
+})
+const evidence = computed(() => matrixEvidence[variant.value.sourcePath])
 const activeInput = computed(() => (
   variant.value.inputs.find((input) => input.id === activeInputId.value) ?? variant.value.inputs[0]
 ))

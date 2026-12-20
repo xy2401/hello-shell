@@ -145,11 +145,11 @@ export const matrixTasks: MatrixTask[] = [
 ]
 
 export const matrixRuntimes: MatrixRuntime[] = [
-  { id: 'bash', name: 'Bash', directory: 'bash', extension: 'sh', language: 'bash', platform: 'Linux', collection: '锁定镜像 · Docker' },
-  { id: 'zsh', name: 'Zsh', directory: 'zsh', extension: 'zsh', language: 'zsh', platform: 'Linux', collection: '锁定 Alpine 基底 · Docker' },
-  { id: 'fish', name: 'Fish', directory: 'fish', extension: 'fish', language: 'fish', platform: 'Linux', collection: '锁定 Alpine 基底 · Docker' },
-  { id: 'pwsh', name: 'PowerShell 7', directory: 'pwsh', extension: 'ps1', language: 'powershell', platform: 'Linux', collection: '锁定镜像 · Docker' },
-  { id: 'python', name: 'Python', directory: 'python', extension: 'py', language: 'python', platform: 'Linux', collection: '锁定镜像 · Docker' },
+  { id: 'bash', name: 'Bash', directory: 'bash', extension: 'sh', language: 'bash', platform: 'Linux', collection: '历史快照 · Docker' },
+  { id: 'zsh', name: 'Zsh', directory: 'zsh', extension: 'zsh', language: 'zsh', platform: 'Linux', collection: '历史快照 · Docker' },
+  { id: 'fish', name: 'Fish', directory: 'fish', extension: 'fish', language: 'fish', platform: 'Linux', collection: '历史快照 · Docker' },
+  { id: 'pwsh', name: 'PowerShell 7', directory: 'pwsh', extension: 'ps1', language: 'powershell', platform: 'Linux', collection: '历史快照 · Docker' },
+  { id: 'python', name: 'Python', directory: 'python', extension: 'py', language: 'python', platform: 'Linux', collection: '历史快照 · Docker' },
   { id: 'cmd', name: 'CMD', directory: 'cmd', extension: 'bat', language: 'bat', platform: 'Windows', collection: 'windows-latest · GitHub Actions' },
   { id: 'powershell5', name: 'Windows PowerShell 5.1', directory: 'powershell5', extension: 'ps1', language: 'powershell', platform: 'Windows', collection: 'windows-latest · GitHub Actions' },
   { id: 'powershell7', name: 'PowerShell 7（Windows）', directory: 'powershell7', extension: 'ps1', language: 'powershell', platform: 'Windows', collection: 'windows-latest · GitHub Actions' },
