@@ -1,27 +1,27 @@
 # 版本政策
 
-> 本页结论：Linux 侧镜像一律「tag+digest 双锁定、禁止 latest/edge/nightly」，锁定值提交在 `.env.versions`；zsh 与 fish 无官方独立镜像，统一以 digest 锁定的 alpine 为基底 apk 安装；Windows 侧（cmd / PowerShell 5 / PowerShell 7）无镜像可锁，用 `demos/<shell>/00_env.*.out.txt` 快照留痕，接受 windows-latest runner 的版本漂移风险；快照已由 collect-windows-outputs workflow 首采入库，此后经 workflow_dispatch 手动重采；升级走「改 `.env.versions` → 重跑采集 → 审查差异 → 更新文档」四步。
+> Linux 运行体使用 `.env.versions` 中的镜像摘要，WSL 实测记录还会保存本地镜像 ID。Windows 运行体从 GitHub Actions 的 `windows-latest` 环境采集，用 `00_env` 输出记录版本。
 
 ## 锁定规则
 
-1. **tag+digest 双锁定**。只写 tag 不够——tag 会被上游原地覆盖。必须同时钉住 digest，保证拉到的字节完全一致。digest 为**多架构 manifest index** 的 digest，经 `docker buildx imagetools inspect` 实测。
+1. **按摘要锁定镜像**。版本标签便于阅读，同一标签的内容可能变化。运行时使用仓库名与完整摘要，核对实际镜像 ID。
 2. **禁止 latest / edge / nightly** 等浮动标签。任何浮动标签都不得出现在 `.env.versions`、Dockerfile、workflow 中。
 3. **锁定值集中入库**。所有镜像锁定写在仓库根目录 `.env.versions`，随仓库提交，采集脚本与 workflow 统一从这里读取。
 
-## 当前锁定表（checkedAt: 2026-08-20）
+## 当前锁定表
 
 下表与 `.env.versions` 一一对应，版本号以该文件为准。
 
 | 变量 | 锁定值 | 用途 |
 | --- | --- | --- |
 | `BASH_IMAGE` | `bash:5.2@sha256:3bee76a96d86d5d2d5efc7c1c570e5a7c95db22348a26944e0e546fa174e3324` | bash 运行体 |
-| `ALPINE_IMAGE` | `alpine:3.22@sha256:14358309a308569c32bdc37e2e0e9694be33a9d99e68afb0f5ff33cc1f695dce` | zsh 与 fish 的基底（apk 安装） |
+| `ALPINE_IMAGE` | `alpine:3.22@sha256:14358309a308569c32bdc37e2e0e9694be33a9d99e68afb0f5ff33cc1f695dce` | 另行构建 Alpine 变体的基底 |
+| `ZSH_IMAGE` | `docker.io/zshusers/zsh@sha256:fbf7d12732ea085564d6900c40d044f9860e495f905018d34b5e1c2e1fbf878b` | zsh 5.9 |
+| `FISH_IMAGE` | `docker.io/purefish/docker-fish@sha256:b5812a3c5a8e1a1af37be5cebeade33be1681a9e5de7b0530014b1c991810a66` | fish 4.9.3 |
 | `POWERSHELL_IMAGE` | `mcr.microsoft.com/powershell:7.5-debian-12@sha256:7ab5bd5ca6f95a3351fa0c6a1205237d57048c94542355aab55519a0861a9b25` | PowerShell 7（Linux，pwsh 运行体） |
 | `PYTHON_IMAGE` | `python:3.12-slim@sha256:2c941e860699f878900b0edc2403613c234d4b32eda3cc9fa7036991a2a63c4a` | Python 对照组 |
 
-对应运行体版本：**bash 5.2、alpine 3.22（zsh、fish 的基底）、PowerShell 7.5-debian-12、python 3.12-slim**。
-
-zsh 与 fish 无官方独立镜像，统一以 digest 锁定的 alpine 为基底，分别在 `demos/zsh/Dockerfile`、`demos/fish/Dockerfile` 内 `apk add` 安装；实际装到的版本以对应 `00_env` 快照为准。
+2026-12-20 复测了 `zshusers/zsh:5.9` 和社区镜像 `purefish/docker-fish:4.9.3`。两者均以运行时的 `--version` 核对版本。历史 Alpine 构建的原始输出保存在 `demos/<shell>/*.out.txt` 和 `support/docker-archive/`。
 
 ## Windows 侧：无镜像可锁
 

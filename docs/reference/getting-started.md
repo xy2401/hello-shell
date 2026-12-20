@@ -37,7 +37,7 @@ npm run collect:examples -- --lang bash --version 5.2 --plan
 npm run collect:tools -- --lang bash --plan
 ```
 
-公共工具使用同级 `../hello-docker` 或 `HELLO_DOCKER_HOME`。上面三条命令只看计划。去掉 `--plan` 后，WSL 仅允许 rootless Podman。工具检查已有镜像，仅读取所选脚本和必需的输入，按任务核验断言，输出同名 `*.example.json`。使用 `--image` 可指定完整 `sha256:` 镜像 ID 或仓库摘要。zsh、fish 必须指定已有的自建镜像。
+公共工具使用同级 `../hello-docker` 或 `HELLO_DOCKER_HOME`。上面三条命令只看计划。去掉 `--plan` 后，WSL 仅允许 rootless Podman。工具检查已有镜像，仅读取所选脚本和必需的输入，按任务核验断言，输出同名 `*.example.json`。使用 `--image` 可指定完整 `sha256:` 镜像 ID 或仓库摘要。zsh 和 fish 默认分别使用 `ZSH_IMAGE` 和 `FISH_IMAGE`，采集前先核对这些镜像是否已在本地就绪。
 
 教学示例与工具清单分开采集。后者读取同镜像已通过核验的任务记录。云端手动工作流可使用 Docker 或 Podman，仅显式勾选 `prepare` 时预取已选的固定摘要。结果只作为 artifact 供审阅。
 

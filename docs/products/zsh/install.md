@@ -42,10 +42,11 @@ exec /opt/homebrew/bin/zsh -l
 ## Docker
 
 ~~~bash
-docker run --rm alpine:3.22 sh -lc 'apk add --no-cache zsh >/dev/null && zsh --version'
+. ./.env.versions
+docker run --rm --pull=never --network=none --entrypoint zsh "$ZSH_IMAGE" --version
 ~~~
 
-Zsh 没有官方独立镜像，这里使用明确版本的 Alpine 并由其仓库安装。
+在 hello-shell 根目录使用已准备的 `zshusers/zsh:5.9` 镜像。WSL 使用 Podman 时可将命令中的 `docker` 替换为 `podman`。
 
 ## 安装验证
 

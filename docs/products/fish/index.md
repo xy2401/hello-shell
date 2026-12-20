@@ -1,7 +1,7 @@
 # fish 总览
 
 
-> 本页结论：fish 是「开箱即用」的现代交互 Shell——语法高亮、自动建议、合理默认一应俱全，但**语法与 POSIX 不兼容**：没有 `$( )`、没有 `done`/`esac`、没有 `$?`，命令替换用括号、一切变量用 `set`、块以 `end` 收尾、退出码读 `$status`。它适合交互与自管工具脚本，不适合直接搬 bash 脚本。本卷全部行为结论来自 alpine 3.22 内装 fish 4.0.2 容器中采集的真实输出快照（`demos/fish/*.out.txt`），学习路径为 [syntax](./syntax) → [args](./args) → [pitfalls](./pitfalls)。
+> 本页结论：fish 是「开箱即用」的现代交互 Shell——语法高亮、自动建议、合理默认一应俱全，但**语法与 POSIX 不兼容**：使用 `end` 结束代码块，命令替换常用括号、一切变量用 `set`、退出码读 `$status`。它适合交互与自管工具脚本，不适合直接搬 bash 脚本。九项统一任务已在 WSL 的 fish 4.9.3 容器中复测，学习路径为 [syntax](./syntax) → [args](./args) → [pitfalls](./pitfalls)。
 
 ## 一句话定位
 
@@ -15,17 +15,17 @@
 
 [完整版本目录](./version/)列出本仓库已收录的版本主题；已有运行基线与镜像证据继续以本页说明为准。
 
-快照 `demos/fish/00_env.fish.out.txt`（容器内真实采集）：
+当前运行记录见 `demos/fish/00_env.fish.example.json`。
 
 ```text
-version=fish, version 4.0.2
+version=fish, version 4.9.3
 shell=fish
 platform=linux
 ```
 
-- fish 没有官方独立镜像：以 tag+digest 双锁定的 `alpine:3.22` 为基底 `apk add --no-cache fish` 内装（见 `demos/fish/Dockerfile`，基底镜像登记在仓库根 `.env.versions` 的 `ALPINE_IMAGE`）；
-- 使用 `npm run collect:examples -- --lang fish` 选择九项任务，通过 `--image` 指定已构建的镜像 ID 或仓库摘要。同名 `*.example.json` 保存实测来源与断言，旧快照保留。
-- 快照只收录 stdout：`01_hello_io` 里发往 stderr 的那一行不会出现在快照里。
+- 社区镜像 `purefish/docker-fish:4.9.3` 的摘要保存在 `.env.versions` 的 `FISH_IMAGE`。
+- 在 WSL 中执行 `npm run collect:examples -- --engine podman --lang fish --plan` 核对九项任务。去掉 `--plan` 后使用本地镜像复测。
+- 每份 `*.example.json` 分开保存标准输出和错误流。下表中的 `*.out.txt` 为原始快照，最新结果见[实验矩阵](/matrix/experiments?task=01&runtime=fish)。
 
 ## 统一任务覆盖（9 任务）
 

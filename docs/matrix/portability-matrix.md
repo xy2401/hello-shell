@@ -7,8 +7,8 @@
 | 运行体 | 跨发行版（Linux） | 跨平台（Windows） | 行尾 / 编码要求 | 运行体获取方式 | 版本锁定与证据 |
 | --- | --- | --- | --- | --- | --- |
 | bash | POSIX 子集通行各发行版；本仓库脚本用 `#!/usr/bin/env bash` | 无法原生运行（需 WSL/Git Bash 等兼容层） | LF；无编码坑 | 发行版自带 | `bash:5.2` 镜像 tag+digest 双锁；快照 `version=GNU bash, version 5.2.37(1)-release (x86_64-pc-linux-musl)` |
-| zsh | 与 bash 有实质差异：数组 1 基、默认不分词、`(N)` 限定符等，脚本不能照抄 | 无法原生运行 | LF | 包管理器安装（本站 `apk add zsh`） | alpine 基底 digest 锁定；快照 `version=zsh 5.9 (x86_64-alpine-linux-musl)` |
-| fish | 与 POSIX 语法完全断裂（`set`/`if ... end`），bash 脚本无法迁移 | 无法原生运行 | LF | 包管理器安装（本站 `apk add fish`） | alpine 基底 digest 锁定；快照 `version=fish, version 4.0.2` |
+| zsh | 与 bash 有实质差异：数组 1 基、默认不分词、`(N)` 限定符等，脚本不能照抄 | 无法原生运行 | LF | 预装 zsh 的容器 | `ZSH_IMAGE` 实测 `version=zsh 5.9 (x86_64-unknown-linux-gnu)` |
+| fish | 与 POSIX 语法完全断裂（`set`/`if ... end`），bash 脚本无法迁移 | 无法原生运行 | LF | 预装 fish 的社区镜像 | `FISH_IMAGE` 实测 `version=fish, version 4.9.3` |
 | pwsh（Linux） | 官方 Linux 发行（debian 基底镜像） | **同一套语法直通 Windows**（见 powershell7 行） | LF | 官方容器镜像 | `mcr.microsoft.com/powershell:7.5-debian-12` tag+digest 双锁；快照 `version=PowerShell 7.5.0` |
 | cmd | 不适用 | Windows 专属，随系统内置 | **必须 CRLF**；代码页相关字符需避开 | 系统自带（windows-latest runner 内置） | 无镜像可锁；`ver` 输出实测 `version=Microsoft Windows [Version 10.0.26100.33158]` |
 | powershell5 | 不适用 | Windows 专属，随系统内置 | **无 BOM 的 UTF-8 会被按 ANSI 读取**——本站 powershell5 脚本全部保持 ASCII | 系统自带（runner 内置） | 版本随 runner 漂移，以 00_env 快照留痕：`version=PowerShell 5.1.26100.33158` |
@@ -72,16 +72,17 @@ result = subprocess.run(["ls", "/nonexistent-dir-hello-shell"], ...)
 
 ### 运行体获取与版本锁定
 
-Linux 侧五个运行体全部镜像化、tag+digest 双锁（摘自 `.env.versions`）：
+Linux 侧五个运行体按镜像摘要锁定。下面摘录 `.env.versions` 的运行镜像。
 
 ```text
 BASH_IMAGE=bash:5.2@sha256:3bee76a96d86d5d2d5efc7c1c570e5a7c95db22348a26944e0e546fa174e3324
 PYTHON_IMAGE=python:3.12-slim@sha256:2c941e860699f878900b0edc2403613c234d4b32eda3cc9fa7036991a2a63c4a
-ALPINE_IMAGE=alpine:3.22@sha256:14358309a308569c32bdc37e2e0e9694be33a9d99e68afb0f5ff33cc1f695dce
+ZSH_IMAGE=docker.io/zshusers/zsh@sha256:fbf7d12732ea085564d6900c40d044f9860e495f905018d34b5e1c2e1fbf878b
+FISH_IMAGE=docker.io/purefish/docker-fish@sha256:b5812a3c5a8e1a1af37be5cebeade33be1681a9e5de7b0530014b1c991810a66
 POWERSHELL_IMAGE=mcr.microsoft.com/powershell:7.5-debian-12@sha256:7ab5bd5ca6f95a3351fa0c6a1205237d57048c94542355aab55519a0861a9b25
 ```
 
-其中 zsh/fish 无官方独立镜像，以 digest 锁定的 alpine 为基底 `apk add`（`demos/zsh/Dockerfile`、`demos/fish/Dockerfile` 各一行 `RUN apk add --no-cache zsh|fish`）。采集时脚本与 fixtures 只读挂载进容器（`scripts/run-docker-demos.js`：`-v ... :ro`），写入只发生在容器内 `/tmp`。
+公共采集器把任务脚本和必要输入以只读方式挂载进容器。zsh 和 fish 均直接调用镜像内的解释器，容器运行时不安装软件。
 
 Windows 侧没有镜像可锁：cmd / PowerShell 5 是 windows-latest runner 内置，PowerShell 7 是 runner 预装，版本随 GitHub 更新漂移，以各 `00_env` 快照留痕（首次采集已完成，实测值见上表版本证据列）。政策细节见[版本政策](/reference/version-policy)。
 

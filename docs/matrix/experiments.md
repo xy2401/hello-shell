@@ -16,7 +16,7 @@
 npm run collect:examples -- --example demos/bash/06_pipes_files.sh --plan
 ```
 
-`--plan` 仅显示计划。WSL 中移除它后使用已有的 rootless Podman 镜像，写入同名 `*.example.json`。支持 `--lang bash` 等运行体选择，zsh 和 fish 需用 `--image` 指定已有镜像 ID 或摘要。详见[采集步骤](/reference/getting-started)。
+`--plan` 仅显示计划。WSL 中移除它后使用已有的 rootless Podman 镜像，写入同名 `*.example.json`。支持 `--lang bash` 等运行体选择，zsh 和 fish 的运行镜像由 `.env.versions` 分别锁定。详见[采集步骤](/reference/getting-started)。
 
 **Windows：cmd、PowerShell 5、PowerShell 7**
 

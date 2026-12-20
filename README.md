@@ -59,7 +59,7 @@ pwsh scripts/collect-windows.ps1        # Windows：原生运行 cmd/PS5/PS7 任
 npm run check                           # 静态检查 + 文档构建
 ```
 
-`--plan` 仅列出所需输入和镜像。使用同级 `../hello-docker` 工具仓库或设置 `HELLO_DOCKER_HOME`。去掉 `--plan` 后，WSL 仅使用 rootless Podman 中已有的镜像，`--image` 可指定一个完整镜像 ID 或仓库摘要。zsh 和 fish 需提供已构建的自有镜像，基础镜像摘要不能替代它们。
+`--plan` 仅列出所需输入和镜像。使用同级 `../hello-docker` 工具仓库或设置 `HELLO_DOCKER_HOME`。去掉 `--plan` 后，WSL 仅使用 rootless Podman 中已有的镜像，`--image` 可指定一个完整镜像 ID 或仓库摘要。zsh 和 fish 的运行镜像已分别锁在 `ZSH_IMAGE` 和 `FISH_IMAGE`。
 
 教学结果以 `*.example.json` 单独记录，旧快照保持原样。工具清单按产品单独采集，需要对应九项任务已有可核验记录。云端 `collect-docker-outputs` 需提供已发布的 40 位工具提交号，只有显式勾选 `prepare` 才会预取所选镜像摘要。结果仅上传 artifact，Windows 仍由独立 `collect-windows-outputs` 负责。
 

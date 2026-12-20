@@ -147,9 +147,10 @@ watch([selectedTaskId, selectedRuntimeId], () => {
   copyMessage.value = ''
 })
 
-watch(selectedTaskId, () => {
+watch([selectedTaskId, selectedRuntimeId], () => {
   const url = new URL(window.location.href)
   url.searchParams.set('task', variant.value.task.number)
+  url.searchParams.set('runtime', selectedRuntimeId.value)
   window.history.replaceState(window.history.state, '', url)
 })
 
@@ -158,7 +159,10 @@ watch([activeInput, () => variant.value.output], () => {
 })
 
 onMounted(() => {
-  const number = new URLSearchParams(window.location.search).get('task')
+  const params = new URLSearchParams(window.location.search)
+  const runtime = matrixRuntimes.find(item => item.id === params.get('runtime'))
+  if (runtime) selectedRuntimeId.value = runtime.id
+  const number = params.get('task')
   const task = matrixTasks.find((item) => item.number === number)
   if (task && task.id !== selectedTaskId.value) {
     selectedTaskId.value = task.id

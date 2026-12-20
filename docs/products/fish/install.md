@@ -37,8 +37,11 @@ chsh -s "$(command -v fish)"
 
 ## Docker
 
+在 hello-shell 根目录使用已准备的社区镜像 `purefish/docker-fish:4.9.3`。以下命令由 POSIX shell 执行，在 WSL 下可将 `docker` 替换为 `podman`。
+
 ~~~bash
-docker run --rm alpine:3.22 sh -lc 'apk add --no-cache fish >/dev/null && fish --version'
+. ./.env.versions
+docker run --rm --pull=never --network=none --entrypoint fish "$FISH_IMAGE" --version
 ~~~
 
 ## 安装验证
